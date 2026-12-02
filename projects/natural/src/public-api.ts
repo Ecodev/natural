@@ -32,10 +32,13 @@ export {
     integer,
     nfcCardHex,
     signedMoney,
+    smallInteger,
     time,
     type ValidationErrorsWithMessage,
     unique,
+    unsignedInteger,
     unsignedMoney,
+    unsignedSmallInteger,
     url,
 } from './lib/classes/validators';
 export {collectErrors, ifValid, validateAllFormControls} from './lib/classes/validation-utils';

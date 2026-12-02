@@ -6,9 +6,12 @@ import {
     integer,
     nfcCardHex,
     signedMoney,
+    smallInteger,
     time,
     unique,
+    unsignedInteger,
     unsignedMoney,
+    unsignedSmallInteger,
     url,
     type ValidationErrorsWithMessage,
 } from '@ecodev/natural';
@@ -289,6 +292,36 @@ describe('integer', () => {
         validate(integer, '-1.2', error);
         validate(integer, 1.2, error);
         validate(integer, -1.2, error);
+
+        validate(integer, -2147483648, null);
+        validate(integer, 2147483647, null);
+
+        validate(integer, -2147483649, {min: {min: -2147483648, actual: -2147483649}});
+        validate(integer, 2147483648, {max: {max: 2147483647, actual: 2147483648}});
+    });
+
+    it('should validates unsignedInteger number', () => {
+        validate(unsignedInteger, 0, null);
+        validate(unsignedInteger, 4294967295, null);
+
+        validate(unsignedInteger, -1, {min: {min: 0, actual: -1}});
+        validate(unsignedInteger, 4294967296, {max: {max: 4294967295, actual: 4294967296}});
+    });
+
+    it('should validates smallInteger number', () => {
+        validate(smallInteger, -32768, null);
+        validate(smallInteger, 32767, null);
+
+        validate(smallInteger, -32769, {min: {min: -32768, actual: -32769}});
+        validate(smallInteger, 32768, {max: {max: 32767, actual: 32768}});
+    });
+
+    it('should validates unsignedSmallInteger number', () => {
+        validate(unsignedSmallInteger, 0, null);
+        validate(unsignedSmallInteger, 65535, null);
+
+        validate(unsignedSmallInteger, -1, {min: {min: 0, actual: -1}});
+        validate(unsignedSmallInteger, 65536, {max: {max: 65535, actual: 65536}});
     });
 });
 

@@ -198,24 +198,6 @@ export function url(control: AbstractControl): ValidationErrors | ValidationErro
 }
 
 /**
- * Validates that the value is an integer (non-float)
- */
-export function integer(control: AbstractControl): ValidationErrorsWithMessage | null {
-    // Don't validate empty values to allow optional controls
-    if (control.value === null || control.value === undefined || control.value === '') {
-        return null;
-    }
-
-    return Number.isInteger(parseFloat(control.value))
-        ? null
-        : {
-              integer: {
-                  message: $localize`Doit être un nombre entier`,
-              },
-          };
-}
-
-/**
  * Validate that the value is a decimal number with up to `scale` digits
  *
  * The error contains the expected scale, so that the error message can explain
@@ -364,3 +346,45 @@ export function time(control: AbstractControl): ValidationErrorsWithMessage | nu
 
     return invalidTime;
 }
+
+function internalInteger(min: number, max: number): ValidatorFn {
+    const minValidator = Validators.min(min);
+    const maxValidator = Validators.max(max);
+
+    return (control: AbstractControl): ValidationErrorsWithMessage | null => {
+        // Don't validate empty values to allow optional controls
+        if (control.value === null || control.value === undefined || control.value === '') {
+            return null;
+        }
+
+        if (!Number.isInteger(parseFloat(control.value))) {
+            return {
+                integer: {
+                    message: $localize`Doit être un nombre entier`,
+                },
+            };
+        }
+
+        return minValidator(control) || maxValidator(control);
+    };
+}
+
+/**
+ * Validate that it is an integer (non-float) between 0, 65535, inclusive
+ */
+export const unsignedSmallInteger = internalInteger(0, 65535);
+
+/**
+ * Validate that it is an integer (non-float) between -32768, 32767, inclusive
+ */
+export const smallInteger = internalInteger(-32768, 32767);
+
+/**
+ * Validate that it is an integer (non-float) between 0, 4294967295, inclusive
+ */
+export const unsignedInteger = internalInteger(0, 4294967295);
+
+/**
+ * Validate that it is an integer (non-float) between -2147483648, 2147483647, inclusive
+ */
+export const integer = internalInteger(-2147483648, 2147483647);
