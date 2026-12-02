@@ -1,4 +1,4 @@
-import {JsonPipe} from '@angular/common';
+import {DatePipe, JsonPipe} from '@angular/common';
 import {HttpClient} from '@angular/common/http';
 import {ChangeDetectionStrategy, Component, inject, type OnInit} from '@angular/core';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
@@ -14,6 +14,7 @@ import {
     NaturalErrorMessagePipe,
     type NaturalPalette,
     NaturalStampComponent,
+    NaturalTimeAgoPipe,
     signedMoney,
     unsignedMoney,
 } from '@ecodev/natural';
@@ -39,9 +40,17 @@ lastWeek.setDate(lastWeek.getDate() - 7);
 const fewHoursAgo = new Date();
 fewHoursAgo.setHours(fewHoursAgo.getHours() - 3);
 
+function hoursFrom(now: Date, hours: number): Date {
+    const date = new Date(now);
+    date.setHours(date.getHours() + hours);
+
+    return date;
+}
+
 @Component({
     selector: 'app-other',
     imports: [
+        DatePipe,
         JsonPipe,
         NaturalTableButtonComponent,
         MatFormField,
@@ -63,6 +72,7 @@ fewHoursAgo.setHours(fewHoursAgo.getHours() - 3);
         MatRipple,
         RouterOutlet,
         NaturalStampComponent,
+        NaturalTimeAgoPipe,
         MatError,
         NaturalErrorMessagePipe,
     ],
@@ -72,6 +82,23 @@ fewHoursAgo.setHours(fewHoursAgo.getHours() - 3);
 })
 export class OtherComponent implements OnInit {
     private readonly httpClient = inject(HttpClient);
+
+    protected readonly now = new Date();
+    protected readonly timeAgoDates = [
+        -730 * 24,
+        -20 * 24,
+        -8 * 24,
+        -26,
+        -20,
+        -3,
+        0,
+        3,
+        20,
+        26,
+        8 * 24,
+        20 * 24,
+        730 * 24,
+    ].map(hours => hoursFrom(this.now, hours));
 
     protected readonly item1 = {
         creator: null,

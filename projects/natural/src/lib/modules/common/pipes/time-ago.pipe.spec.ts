@@ -51,10 +51,44 @@ describe('NaturalTimeAgoPipe', () => {
         });
     });
 
+    const dateCases: [string, string][] = [
+        // Past
+        ['2008-06-15', 'il y a 2 ans'],
+        ['2010-05-15', 'il y a un mois'],
+        ['2010-06-07', 'il y a une semaine'],
+        ['2010-06-08', 'il y a 7 jours'],
+        ['2010-06-13', 'il y a 2 jours'],
+        ['2010-06-14', 'hier'],
+        ['2010-06-14T23:59:00', 'hier'],
+        // Today, whatever the time
+        ['2010-06-15', "aujourd'hui"],
+        ['2010-06-15T00:00:00', "aujourd'hui"],
+        ['2010-06-15T23:59:00', "aujourd'hui"],
+        // Future
+        ['2010-06-16', 'demain'],
+        ['2010-06-16T00:00:00', 'demain'],
+        ['2010-06-17', 'dans 2 jours'],
+        ['2010-06-18T23:00:00', 'dans 3 jours'],
+        ['2010-06-22', 'dans 7 jours'],
+        ['2010-06-23', 'dans une semaine'],
+        ['2010-07-06', 'dans 3 semaines'],
+        ['2010-08-16', 'dans un mois'],
+        ['2012-06-15', 'dans 2 ans'],
+    ];
+
+    dateCases.forEach(parameters => {
+        it('with date mode ' + JSON.stringify(parameters), () => {
+            const pipe = new NaturalTimeAgoPipe();
+            pipe.fakedNow = Date.parse('2010-06-15T06:30:30');
+            expect(pipe.transform(parameters[0], 'date')).toBe(parameters[1]);
+        });
+    });
+
     it('with empty value', () => {
         const pipe = new NaturalTimeAgoPipe();
         expect(pipe.transform(null)).toBe('');
         expect(pipe.transform(undefined)).toBe('');
         expect(pipe.transform('')).toBe('');
+        expect(pipe.transform(null, 'date')).toBe('');
     });
 });

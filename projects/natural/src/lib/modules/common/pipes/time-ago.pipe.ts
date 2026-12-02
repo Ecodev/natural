@@ -5,6 +5,17 @@ function isDate(value: any): value is Date {
 }
 
 /**
+ * Returns the calendar day of the date, in local time, as a UTC timestamp at midnight. A date without time,
+ * such as "2010-06-18", is that day in local time rather than at midnight UTC.
+ */
+function toCalendarDay(date: Date | string | number): number {
+    const match = typeof date === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(date) : null;
+    const local = match ? new Date(+match[1], +match[2] - 1, +match[3]) : new Date(date);
+
+    return Date.UTC(local.getFullYear(), local.getMonth(), local.getDate());
+}
+
+/**
  * Returns a string to approximately describe the date.
  *
  * Eg:
@@ -12,6 +23,14 @@ function isDate(value: any): value is Date {
  * - "il y a quelques minutes"
  * - "dans 3 jours"
  * - "dans 3 ans"
+ *
+ * The mode `duration`, by default, measures the time between now and the date. With the mode `date`, the pipe compares
+ * dates without time and counts calendar days:
+ *
+ * - "aujourd'hui", "demain", "hier"
+ * - "dans 3 jours" up to a week, then the same weeks, months and years as the mode `duration`
+ *
+ * Eg: `date | timeAgo: 'date'`
  */
 @Pipe({
     name: 'timeAgo',
@@ -23,15 +42,36 @@ export class NaturalTimeAgoPipe implements PipeTransform {
         return this.fakedNow ?? Date.now();
     }
 
-    public transform(date: Date | string | null | undefined): string {
+    public transform(date: Date | string | null | undefined, mode: 'duration' | 'date' = 'duration'): string {
         if (!date) {
             return '';
         }
 
-        const stamp = isDate(date) ? date.getTime() : Date.parse(date);
         const now = this.getNow();
+        let $seconds: number;
 
-        const $seconds = (stamp - now) / 1000;
+        if (mode === 'date') {
+            const calendarDays = (toCalendarDay(date) - toCalendarDay(now)) / (24 * 60 * 60 * 1000);
+            if (calendarDays === 0) {
+                return $localize`aujourd'hui`;
+            } else if (calendarDays === 1) {
+                return $localize`demain`;
+            } else if (calendarDays === -1) {
+                return $localize`hier`;
+            } else if (calendarDays > 1 && calendarDays <= 7) {
+                const value = calendarDays;
+                return $localize`dans ${value} jours`;
+            } else if (calendarDays < -1 && calendarDays >= -7) {
+                const value = -calendarDays;
+                return $localize`il y a ${value} jours`;
+            }
+
+            $seconds = calendarDays * 24 * 60 * 60;
+        } else {
+            const stamp = isDate(date) ? date.getTime() : Date.parse(date);
+            $seconds = (stamp - now) / 1000;
+        }
+
         const minutes = $seconds / 60;
         const hours = minutes / 60;
         const days = hours / 24;

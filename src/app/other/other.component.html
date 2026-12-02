@@ -158,15 +158,55 @@
 
     <div matRipple style="padding: 20px; border: 1px solid cyan">custom ripple</div>
 
+    <br />
+    <br />
+    <br />
+    <br />
+
+    <h1>Time ago</h1>
+    <table class="time-ago">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>timeAgo</th>
+                <th>timeAgo: 'date'</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (date of timeAgoDates; track $index) {
+                @let byDuration = date | timeAgo;
+                @let byDate = date | timeAgo: 'date';
+                <tr [class.different]="byDuration !== byDate">
+                    <td [class.now]="date.getTime() === now.getTime()">{{ date | date: 'EEE d MMM y, HH:mm' }}</td>
+                    <td class="time-ago-value">{{ byDuration }}</td>
+                    <td class="time-ago-value">{{ byDate }}</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <br />
+    <br />
+    <br />
+    <br />
+
     <h1>Stamp</h1>
-    <h2>Empty</h2>
-    <natural-stamp [item]="item1" />
+    <div class="stamps nat-horizontal nat-gap">
+        <div>
+            <h2 class="mat-font-title-md">Empty</h2>
+            <natural-stamp [item]="item1" />
+        </div>
 
-    <h2>Partial</h2>
-    <natural-stamp [item]="item2" />
+        <div>
+            <h2 class="mat-font-title-md">Partial</h2>
+            <natural-stamp [item]="item2" />
+        </div>
 
-    <h2>Full</h2>
-    <natural-stamp [item]="item3" />
+        <div>
+            <h2 class="mat-font-title-md">Full</h2>
+            <natural-stamp [item]="item3" />
+        </div>
+    </div>
 </div>
 
 <router-outlet />

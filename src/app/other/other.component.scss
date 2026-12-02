@@ -6,3 +6,28 @@
         margin-right: 20px;
     }
 }
+
+.time-ago {
+    margin-inline: -16px;
+    border-spacing: 8px 2px;
+
+    th,
+    td {
+        padding: 4px 8px;
+        text-align: left;
+    }
+
+    .now {
+        border-radius: 4px;
+        background: color-mix(in srgb, var(--mat-sys-primary-container) 35%, transparent);
+    }
+
+    .different .time-ago-value {
+        border-radius: 4px;
+        background: color-mix(in srgb, var(--mat-sys-tertiary-container) 35%, transparent);
+    }
+}
+
+.stamps h2 {
+    margin-bottom: 8px;
+}
