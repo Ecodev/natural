@@ -370,21 +370,21 @@ function internalInteger(min: number, max: number): ValidatorFn {
 }
 
 /**
- * Validate that it is an integer (non-float) between 0, 65535, inclusive
+ * Validate that it is an integer (non-float) between 0 and 65535, inclusive
  */
 export const unsignedSmallInteger = internalInteger(0, 65535);
 
 /**
- * Validate that it is an integer (non-float) between -32768, 32767, inclusive
+ * Validate that it is an integer (non-float) between -32768 and 32767, inclusive
  */
 export const smallInteger = internalInteger(-32768, 32767);
 
 /**
- * Validate that it is an integer (non-float) between 0, 4294967295, inclusive
+ * Validate that it is an integer (non-float) between 0 and 4294967295, inclusive
  */
 export const unsignedInteger = internalInteger(0, 4294967295);
 
 /**
- * Validate that it is an integer (non-float) between -2147483648, 2147483647, inclusive
+ * Validate that it is an integer (non-float) between -2147483648 and 2147483647, inclusive
  */
 export const integer = internalInteger(-2147483648, 2147483647);
