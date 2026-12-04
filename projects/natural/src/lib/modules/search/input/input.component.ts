@@ -35,6 +35,7 @@ import {NaturalIconDirective} from '../../icon/icon.directive';
 import {MatIcon} from '@angular/material/icon';
 import {MatInput} from '@angular/material/input';
 import {MatFormField, MatLabel, MatPrefix, MatSuffix} from '@angular/material/form-field';
+import {MatTooltip} from '@angular/material/tooltip';
 
 // Required to check invalid fields when initializing natural-search
 class AlwaysErrorStateMatcher implements ErrorStateMatcher {
@@ -67,12 +68,15 @@ function isComponentValid(component: DropdownComponent): ValidatorFn {
         MatIcon,
         NaturalIconDirective,
         MatIconButton,
+        MatTooltip,
     ],
     templateUrl: './input.component.html',
     styleUrl: './input.component.scss',
     changeDetection: ChangeDetectionStrategy.Eager,
     host: {
         '(focus)': 'focus()',
+        '[attr.data-label]': 'label',
+        '[class.natural-input-floating-label]': '!!formCtrl.value',
     },
 })
 export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
@@ -157,12 +161,6 @@ export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
     private readonly minLength = 5;
 
     /**
-     * Size of the input (number of chars)
-     * Match the input.size attribute
-     */
-    public length = this.minLength;
-
-    /**
      * Flag, that, if marked as yes, prevents the opening of the dropdown
      * Is used to prevent dropdown opening when natural-search takes the focus from parent context (like on modal opening)
      */
@@ -222,9 +220,23 @@ export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
         if (!this.placeholder) {
             this.placeholder = $localize`Recherche`;
         }
+    }
 
-        const placeholderSize = (this.facet ? this.facet.display.length : this.placeholder.length) * 0.66;
-        this.length = Math.max(this.minLength, Math.ceil(placeholderSize));
+    /**
+     * Size of the input (number of chars), used by browsers that do not support `field-sizing`.
+     * `size` counts the width of a zero, which is wider than the average character.
+     */
+    public get length(): number {
+        const text = this.formCtrl.value || this.facet?.display || this.placeholder || '';
+
+        return Math.max(this.minLength, Math.ceil(text.length * 0.9));
+    }
+
+    /**
+     * The label shown by the field, also used by CSS to reserve enough width for it
+     */
+    public get label(): string {
+        return this.facet?.display ?? this.placeholder ?? '';
     }
 
     public ngOnDestroy(): void {

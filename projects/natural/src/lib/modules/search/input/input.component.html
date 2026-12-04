@@ -38,5 +38,10 @@
             <mat-icon naturalIcon="undo" />
         </button>
     }
+
+    @if (!facet && !selection && formCtrl.value) {
+        <button matIconButton matIconSuffix i18n-matTooltip matTooltip="Lancer la recherche" (click)="search($event)">
+            <mat-icon naturalIcon="keyboard_return" />
+        </button>
+    }
 </mat-form-field>
-<div class="hide">{{ formCtrl.value ? formCtrl.value : facet ? facet.display : placeholder }}</div>

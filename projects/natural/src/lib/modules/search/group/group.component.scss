@@ -1,17 +1,23 @@
 :host {
+    // How wide a single facet may become before its value is truncated
+    --natural-search-facet-max-width: 320px;
+
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
+    align-items: flex-start;
 
     natural-input {
         display: inline-flex;
-        flex: auto;
+        flex: 0 1 auto;
         margin-right: 10px;
         margin-bottom: 10px;
+        max-width: min(100%, var(--natural-search-facet-max-width));
     }
 
+    // The last one is the global search, which takes whatever room is left
     natural-input:last-of-type {
-        flex: 1;
-        min-width: 250px;
+        flex: 1 1 250px;
+        max-width: 100%;
     }
 }
