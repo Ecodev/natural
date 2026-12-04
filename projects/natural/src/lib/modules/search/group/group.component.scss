@@ -7,9 +7,11 @@
     flex-wrap: wrap;
     align-items: flex-start;
 
+    // Each facet asks for the width of what it shows, then shares whatever is left at the end of
+    // the line, so that every line ends on the same edge
     natural-input {
         display: inline-flex;
-        flex: 0 1 auto;
+        flex: 1 1 auto;
         margin-right: 10px;
         margin-bottom: 10px;
         max-width: min(100%, var(--natural-search-facet-max-width));
