@@ -26,6 +26,7 @@ export {
 export {onHistoryEvent} from './lib/classes/utility-router';
 export {
     available,
+    date,
     decimal,
     deliverableEmail,
     greaterThan,

@@ -5,6 +5,7 @@ import {
     type ValidatorFn,
     Validators,
 } from '@angular/forms';
+import {type DateAdapter} from '@angular/material/core';
 import {first, map, type Observable, of, switchMap, timer} from 'rxjs';
 import {NaturalQueryVariablesManager, type QueryVariables} from './query-variable-manager';
 import {validTlds} from './tld';
@@ -319,6 +320,26 @@ export function nfcCardHex(control: AbstractControl): ValidationErrorsWithMessag
     }
 
     return null;
+}
+
+/**
+ * Validate a date object or a string parsed by the supplied date adapter.
+ * Use `Validators.required` alongside `date(dateAdapter)` to reject empty values.
+ */
+export function date<D>(dateAdapter: DateAdapter<D>): ValidatorFn {
+    return (control: AbstractControl): ValidationErrorsWithMessage | null => {
+        const value: unknown = control.value;
+        if (value == null || value === '') {
+            return null;
+        }
+
+        const candidate = typeof value === 'string' ? dateAdapter.parse(value, null) : value;
+        if (dateAdapter.getValidDateOrNull(candidate) === null) {
+            return {date: {message: $localize`Date invalide`}};
+        }
+
+        return null;
+    };
 }
 
 const invalidTime: ValidationErrorsWithMessage = {

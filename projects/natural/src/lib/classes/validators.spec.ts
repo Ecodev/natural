@@ -1,9 +1,11 @@
 import {
     available,
+    date,
     decimal,
     deliverableEmail,
     greaterThan,
     integer,
+    NaturalSwissParsingDateAdapter,
     nfcCardHex,
     signedMoney,
     smallInteger,
@@ -15,6 +17,7 @@ import {
     url,
     type ValidationErrorsWithMessage,
 } from '@ecodev/natural';
+import {TestBed} from '@angular/core/testing';
 import {
     type AsyncValidatorFn,
     FormControl,
@@ -523,6 +526,40 @@ describe('nfcCard hex CSN', () => {
     });
     it('should not validate CSN with invalid characters', () => {
         validate(nfcCardHex, '13Z1C8L4', error);
+    });
+});
+
+describe('date', () => {
+    const error: ValidationErrorsWithMessage = {
+        date: {message: 'Date invalide'},
+    };
+    let validator: ValidatorFn;
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({providers: [NaturalSwissParsingDateAdapter]});
+        validator = date(TestBed.inject(NaturalSwissParsingDateAdapter));
+    });
+
+    it('should allow empty values for optional controls', () => {
+        validate(validator, null, null);
+        validate(validator, undefined, null);
+        validate(validator, '', null);
+    });
+
+    it('should parse date strings using the supplied adapter', () => {
+        validate(validator, '29.02.2024', null);
+        validate(validator, '2024-02-29', null);
+        validate(validator, '29.02.2025', error);
+        validate(validator, '01.01.', error);
+        validate(validator, 'not a date', error);
+    });
+
+    it('should validate date objects without parsing other values as dates', () => {
+        validate(validator, new Date(2024, 1, 29), null);
+        validate(validator, new Date(NaN), error);
+        validate(validator, 0, error);
+        validate(validator, false, error);
+        validate(validator, {}, error);
     });
 });
 
