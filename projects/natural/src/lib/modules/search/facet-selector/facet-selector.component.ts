@@ -5,7 +5,7 @@ import {NaturalDropdownRef} from '../../search/dropdown-container/dropdown-ref';
 import {NATURAL_DROPDOWN_DATA, type NaturalDropdownData} from '../../search/dropdown-container/dropdown.service';
 import {type DropdownComponent} from '../types/dropdown-component';
 import {type Facet, type NaturalSearchFacets} from '../types/facet';
-import {MatListItem, MatNavList} from '@angular/material/list';
+import {MatListOption, MatSelectionList} from '@angular/material/list';
 
 /**
  * Configuration for facet selection
@@ -15,7 +15,7 @@ export type FacetSelectorConfiguration = {
 };
 
 @Component({
-    imports: [MatNavList, MatListItem],
+    imports: [MatSelectionList, MatListOption],
     templateUrl: './facet-selector.component.html',
     styleUrl: './facet-selector.component.scss',
     changeDetection: ChangeDetectionStrategy.Eager,

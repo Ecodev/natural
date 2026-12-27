@@ -1,10 +1,14 @@
 @if (data.title) {
     <div class="dropdown-title">{{ data.title }}</div>
 }
-<mat-nav-list>
+<mat-selection-list
+    aria-label="Choisir un filtre"
+    i18n-aria-label
+    hideSingleSelectionIndicator
+    [multiple]="false"
+    (selectionChange)="selection = $event.options[0].value; close()"
+>
     @for (facet of facets; track $index) {
-        <mat-list-item (click)="selection = facet; close()">
-            <a>{{ facet.display }}</a>
-        </mat-list-item>
+        <mat-list-option [value]="facet">{{ facet.display }}</mat-list-option>
     }
-</mat-nav-list>
+</mat-selection-list>
