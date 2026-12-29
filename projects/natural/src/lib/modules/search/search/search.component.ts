@@ -20,7 +20,7 @@ import {AsyncPipe} from '@angular/common';
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class NaturalSearchComponent implements OnChanges {
-    private readonly breakpointObserver = inject(BreakpointObserver);
+    readonly #breakpointObserver = inject(BreakpointObserver);
 
     /**
      * Placeholder for last input (the free search input)
@@ -65,7 +65,7 @@ export class NaturalSearchComponent implements OnChanges {
         this.#innerSelections.set(selections?.[0] ? deepClone(selections) : [[]]);
     }
 
-    public readonly isMobile = this.breakpointObserver.observe(Breakpoints.XSmall).pipe(map(result => result.matches));
+    public readonly isMobile = this.#breakpointObserver.observe(Breakpoints.XSmall).pipe(map(result => result.matches));
 
     public ngOnChanges(): void {
         if (!this.facets) {

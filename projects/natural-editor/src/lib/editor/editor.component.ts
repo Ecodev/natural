@@ -67,14 +67,14 @@ import {outputFromObservable} from '@angular/core/rxjs-interop';
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class NaturalEditorComponent implements OnInit, OnDestroy, ControlValueAccessor {
-    private readonly ngControl = inject(NgControl, {optional: true, self: true});
-    private readonly document = inject(DOCUMENT);
-    private readonly dialog = inject(MatDialog);
-    private readonly imagePlugin = inject(ImagePlugin);
+    readonly #ngControl = inject(NgControl, {optional: true, self: true});
+    readonly #document = inject(DOCUMENT);
+    readonly #dialog = inject(MatDialog);
+    readonly #imagePlugin = inject(ImagePlugin);
     public readonly elementRef = inject(ElementRef);
     protected readonly commonImageMimeTypes = commonImageMimeTypes;
 
-    private view: EditorView | null = null;
+    #view: EditorView | null = null;
 
     private readonly editor = viewChild.required('editor', {read: ElementRef});
 
@@ -97,18 +97,18 @@ export class NaturalEditorComponent implements OnInit, OnDestroy, ControlValueAc
      */
     public readonly mode = input<'basic' | 'advanced'>('basic');
 
-    private schema: Schema = basicSchema;
+    #schema: Schema = basicSchema;
 
     /**
      * Interface with ControlValueAccessor
      * Notifies parent model / form controller
      */
-    private onChange?: (value: string | null) => void;
+    #onChange?: (value: string | null) => void;
 
     /**
      * HTML string
      */
-    private content = '';
+    #content = '';
 
     public menu: MenuItems | null = null;
 
@@ -122,90 +122,90 @@ export class NaturalEditorComponent implements OnInit, OnDestroy, ControlValueAc
     public disabled = false;
 
     public constructor() {
-        if (this.ngControl !== null) {
-            this.ngControl.valueAccessor = this;
+        if (this.#ngControl !== null) {
+            this.#ngControl.valueAccessor = this;
         }
     }
 
     public ngOnInit(): void {
-        this.schema = this.imageUploader() || this.mode() === 'advanced' ? advancedSchema : basicSchema;
-        this.menu = buildMenuItems(this.schema, this.dialog);
-        const serializer = DOMSerializer.fromSchema(this.schema);
-        const state = this.createState();
+        this.#schema = this.imageUploader() || this.mode() === 'advanced' ? advancedSchema : basicSchema;
+        this.menu = buildMenuItems(this.#schema, this.#dialog);
+        const serializer = DOMSerializer.fromSchema(this.#schema);
+        const state = this.#createState();
 
-        this.view = new EditorView(this.editor().nativeElement, {
+        this.#view = new EditorView(this.editor().nativeElement, {
             state: state,
             editable: () => !this.disabled,
             dispatchTransaction: (transaction: Transaction) => {
-                if (!this.view) {
+                if (!this.#view) {
                     return;
                 }
 
-                const newState = this.view.state.apply(transaction);
-                this.view.updateState(newState);
+                const newState = this.#view.state.apply(transaction);
+                this.#view.updateState(newState);
 
                 // Transform doc into HTML string
-                const dom = serializer.serializeFragment(this.view.state.doc as any);
-                const el = this.document.createElement('_');
+                const dom = serializer.serializeFragment(this.#view.state.doc as any);
+                const el = this.#document.createElement('_');
                 el.appendChild(dom);
 
                 const newContent = el.innerHTML;
-                if (this.content === newContent || this.disabled) {
+                if (this.#content === newContent || this.disabled) {
                     return;
                 }
 
-                this.content = el.innerHTML;
+                this.#content = el.innerHTML;
 
-                if (this.onChange) {
-                    this.onChange(this.content);
+                if (this.#onChange) {
+                    this.#onChange(this.#content);
                 }
-                this.contentChange.emit(this.content);
+                this.contentChange.emit(this.#content);
             },
         });
         this.update();
     }
 
     public focus(): void {
-        if (this.view) {
-            this.view.focus();
+        if (this.#view) {
+            this.#view.focus();
         } else {
             requestAnimationFrame(() => this.focus());
         }
     }
 
     public writeValue(val: string | undefined): void {
-        if (typeof val === 'string' && val !== this.content) {
-            this.content = val;
+        if (typeof val === 'string' && val !== this.#content) {
+            this.#content = val;
         }
 
-        if (this.view !== null) {
-            const state = this.createState();
-            this.view.updateState(state);
+        if (this.#view !== null) {
+            const state = this.#createState();
+            this.#view.updateState(state);
         }
     }
 
-    private createState(): EditorState {
-        const template = this.document.createElement('_');
-        template.innerHTML = '<div>' + this.content + '</div>';
+    #createState(): EditorState {
+        const template = this.#document.createElement('_');
+        template.innerHTML = '<div>' + this.#content + '</div>';
         if (!template.firstChild) {
             throw new Error('child of template element could not be created');
         }
 
-        const parser = DOMParser.fromSchema(this.schema);
+        const parser = DOMParser.fromSchema(this.#schema);
         const doc = parser.parse(template.firstChild);
 
         return EditorState.create({
             doc: doc,
-            plugins: this.createPlugins(),
+            plugins: this.#createPlugins(),
         });
     }
 
-    private createPlugins(): Plugin[] {
-        const isMac = !!this.document.defaultView?.navigator.platform.match(/Mac/);
+    #createPlugins(): Plugin[] {
+        const isMac = !!this.#document.defaultView?.navigator.platform.match(/Mac/);
 
         const plugins = [
-            buildInputRules(this.schema),
-            keymap(buildKeymap(this.schema, isMac)),
+            buildInputRules(this.#schema),
+            keymap(buildKeymap(this.#schema, isMac)),
             keymap(baseKeymap),
             dropCursor(),
             gapCursor(),
@@ -220,16 +220,16 @@ export class NaturalEditorComponent implements OnInit, OnDestroy, ControlValueAc
             }),
             new Plugin({
                 props: {
-                    handleDOMEvents: {blur: () => this.editorBlur.emit(this.content)},
+                    handleDOMEvents: {blur: () => this.editorBlur.emit(this.#content)},
                 },
             }),
         ];
 
         if (this.imageUploader()) {
-            plugins.push(this.imagePlugin.plugin);
+            plugins.push(this.#imagePlugin.plugin);
         }
 
-        if (this.schema === advancedSchema) {
+        if (this.#schema === advancedSchema) {
             plugins.push(
                 tableEditing(),
                 keymap({
@@ -246,17 +246,17 @@ export class NaturalEditorComponent implements OnInit, OnDestroy, ControlValueAc
      * Called by Prosemirror whenever the editor state changes. So we update our menu states.
      */
     public update(): void {
-        if (!this.view || !this.menu) {
+        if (!this.#view || !this.menu) {
             return;
         }
 
         for (const item of Object.values(this.menu)) {
-            item.update(this.view, this.view.state);
+            item.update(this.#view, this.#view.state);
         }
     }
 
     public registerOnChange(fn: any): void {
-        this.onChange = fn;
+        this.#onChange = fn;
     }
 
     public registerOnTouched(): void {
@@ -267,18 +267,18 @@ export class NaturalEditorComponent implements OnInit, OnDestroy, ControlValueAc
         this.disabled = isDisabled;
 
         // ProseMirror reads the editable prop only when its state is updated
-        this.view?.updateState(this.view.state);
+        this.#view?.updateState(this.#view.state);
     }
 
     public ngOnDestroy(): void {
-        if (this.view) {
-            this.view.destroy();
-            this.view = null;
+        if (this.#view) {
+            this.#view.destroy();
+            this.#view = null;
         }
     }
 
     public run(event: Event, key: Key): void {
-        if (!this.view || !this.menu) {
+        if (!this.#view || !this.menu) {
             return;
         }
 
@@ -287,20 +287,20 @@ export class NaturalEditorComponent implements OnInit, OnDestroy, ControlValueAc
             return;
         }
 
-        item.spec.run(this.view.state, this.view.dispatch, this.view, event);
-        this.view.focus();
+        item.spec.run(this.#view.state, this.#view.dispatch, this.#view, event);
+        this.#view.focus();
     }
 
     public upload(file: File): void {
         const imageUploader = this.imageUploader();
-        if (!this.view || !imageUploader) {
+        if (!this.#view || !imageUploader) {
             return;
         }
 
-        if (this.view.state.selection.$from.parent.inlineContent) {
-            this.imagePlugin.startImageUpload(this.view, file, imageUploader, this.schema);
+        if (this.#view.state.selection.$from.parent.inlineContent) {
+            this.#imagePlugin.startImageUpload(this.#view, file, imageUploader, this.#schema);
         }
 
-        this.view.focus();
+        this.#view.focus();
     }
 }

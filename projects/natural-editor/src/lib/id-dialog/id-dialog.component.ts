@@ -26,7 +26,7 @@ export type IdDialogData = {
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class IdDialogComponent {
-    private dialogRef = inject<MatDialogRef<IdDialogComponent, IdDialogData>>(MatDialogRef);
+    #dialogRef = inject<MatDialogRef<IdDialogComponent, IdDialogData>>(MatDialogRef);
 
     public readonly idControl = new FormControl('', {
         validators: Validators.pattern(/(^(-?[_a-zA-Z]+[_a-zA-Z0-9-]*)+)/),
@@ -43,10 +43,10 @@ export class IdDialogComponent {
     }
 
     public maybeConfirm(): void {
-        ifValid(this.form).subscribe(() => this.confirm());
+        ifValid(this.form).subscribe(() => this.#confirm());
     }
 
-    private confirm(): void {
-        this.dialogRef.close(this.form.getRawValue());
+    #confirm(): void {
+        this.#dialogRef.close(this.form.getRawValue());
     }
 }

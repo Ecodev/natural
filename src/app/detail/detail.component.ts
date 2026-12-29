@@ -43,17 +43,17 @@ export class DetailComponent extends NaturalAbstractDetail<ItemService, NaturalS
         super('detail', service);
 
         if (this.isUpdatePage()) {
-            this.doSomethingWithFetchedModel(this.data.model);
+            this.#doSomethingWithFetchedModel(this.data.model);
         } else {
-            this.doSomethingWithDefaultValues(this.data.model);
+            this.#doSomethingWithDefaultValues(this.data.model);
         }
     }
 
-    private doSomethingWithFetchedModel(model: Item): string {
+    #doSomethingWithFetchedModel(model: Item): string {
         return model.id;
     }
 
-    private doSomethingWithDefaultValues(model: ItemInput): boolean {
+    #doSomethingWithDefaultValues(model: ItemInput): boolean {
         return 'id' in model;
     }
 

@@ -34,7 +34,7 @@ export const NATURAL_DROPDOWN_DATA = new InjectionToken<NaturalDropdownData>('Na
 
 @Service()
 export class NaturalDropdownService {
-    private readonly injector = inject(Injector);
+    readonly #injector = inject(Injector);
 
     public open(
         component: ComponentType<DropdownComponent>,
@@ -54,10 +54,10 @@ export class NaturalDropdownService {
             },
         ];
 
-        const containerInjector = Injector.create({providers: injectionTokens, parent: this.injector});
+        const containerInjector = Injector.create({providers: injectionTokens, parent: this.#injector});
 
         // Container
-        const overlayRef = createOverlayRef(this.injector, this.getOverlayConfig(connectedElement));
+        const overlayRef = createOverlayRef(this.#injector, this.#getOverlayConfig(connectedElement));
         const containerPortal = new ComponentPortal(NaturalDropdownContainerComponent, undefined, containerInjector);
         const containerRef: ComponentRef<NaturalDropdownContainerComponent> = overlayRef.attach(containerPortal);
 
@@ -66,7 +66,7 @@ export class NaturalDropdownService {
             dropdownContainer,
             component,
             customProviders,
-            this.injector,
+            this.#injector,
             containerRef,
         );
 
@@ -98,16 +98,16 @@ export class NaturalDropdownService {
     /**
      * This method builds the configuration object needed to create the overlay, the OverlayState.
      */
-    private getOverlayConfig(element: ElementRef<HTMLElement>): OverlayConfig {
+    #getOverlayConfig(element: ElementRef<HTMLElement>): OverlayConfig {
         return new OverlayConfig({
-            positionStrategy: this.getPosition(element),
+            positionStrategy: this.#getPosition(element),
             hasBackdrop: true,
             backdropClass: 'cdk-overlay-transparent-backdrop',
         });
     }
 
-    private getPosition(element: ElementRef<HTMLElement>): FlexibleConnectedPositionStrategy {
-        return createFlexibleConnectedPositionStrategy(this.injector, element)
+    #getPosition(element: ElementRef<HTMLElement>): FlexibleConnectedPositionStrategy {
+        return createFlexibleConnectedPositionStrategy(this.#injector, element)
             .withFlexibleDimensions(true)
             .withViewportMargin(30)
             .withPush(false)

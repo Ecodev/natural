@@ -32,22 +32,22 @@ type Paq = {
  */
 @Service()
 export class NaturalMatomoService {
-    private readonly router = inject(Router);
-    private readonly document = inject(DOCUMENT);
-    private readonly titleService = inject(Title);
-    private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-    private readonly window: WindowProxy & typeof globalThis & {_paq?: Paq};
+    readonly #router = inject(Router);
+    readonly #document = inject(DOCUMENT);
+    readonly #titleService = inject(Title);
+    readonly #isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+    readonly #window: WindowProxy & typeof globalThis & {_paq?: Paq};
 
-    private subscription: Subscription | null = null;
-    private referrerUrl = '';
+    #subscription: Subscription | null = null;
+    #referrerUrl = '';
 
     public constructor() {
-        const window = this.document.defaultView;
+        const window = this.#document.defaultView;
         if (!window) {
             throw new Error('Could not init MatomoService `window` is undefined');
         }
 
-        this.window = window;
+        this.#window = window;
     }
 
     /**
@@ -55,7 +55,7 @@ export class NaturalMatomoService {
      */
     public startTracking(url: string | null, site: number | null): void {
         // Abort because no tracking info or doing SSR
-        if (!url || !site || !this.isBrowser) {
+        if (!url || !site || !this.#isBrowser) {
             return;
         }
 
@@ -63,13 +63,13 @@ export class NaturalMatomoService {
         this.push('setSiteId', site);
 
         this.injectTrackingCode(url);
-        this.listenForRouteChanges();
+        this.#listenForRouteChanges();
     }
 
     public stopTracking(): void {
-        this.subscription?.unsubscribe();
-        this.subscription = null;
-        delete this.window._paq;
+        this.#subscription?.unsubscribe();
+        this.#subscription = null;
+        delete this.#window._paq;
     }
 
     /**
@@ -80,45 +80,45 @@ export class NaturalMatomoService {
      * Also see https://developer.matomo.org/guides/tracking-javascript-guide
      */
     public push(functionName: PaqItem[0], ...args: PaqItem[1][]): void {
-        if (!this.window._paq) {
-            this.window._paq = [] as any[];
+        if (!this.#window._paq) {
+            this.#window._paq = [] as any[];
         }
 
         // Here we must always get `_paq` freshly from window, because Matomo
         // might have changed the object after we created it
-        this.window._paq.push([functionName, ...args]);
+        this.#window._paq.push([functionName, ...args]);
     }
 
     private injectTrackingCode(url: string): void {
         try {
-            const script = this.document.createElement('script');
+            const script = this.#document.createElement('script');
             script.async = true;
             script.defer = true;
             script.src = url + '/matomo.js';
-            this.document.head.appendChild(script);
+            this.#document.head.appendChild(script);
         } catch (ex) {
             console.error('Error appending Matomo analytics');
             console.error(ex);
         }
     }
 
-    private listenForRouteChanges(): void {
-        this.subscription = this.router.events.subscribe(event => {
+    #listenForRouteChanges(): void {
+        this.#subscription = this.#router.events.subscribe(event => {
             if (!(event instanceof NavigationEnd)) {
                 return;
             }
 
-            const currentUrl = this.window.location.href;
+            const currentUrl = this.#window.location.href;
 
             this.push('setCustomUrl', currentUrl);
-            this.push('setDocumentTitle', this.titleService.getTitle());
-            if (this.referrerUrl) {
-                this.push('setReferrerUrl', this.referrerUrl);
+            this.push('setDocumentTitle', this.#titleService.getTitle());
+            if (this.#referrerUrl) {
+                this.push('setReferrerUrl', this.#referrerUrl);
             }
 
             this.push('trackPageView');
 
-            this.referrerUrl = currentUrl;
+            this.#referrerUrl = currentUrl;
         });
     }
 }

@@ -80,9 +80,9 @@ function isComponentValid(component: DropdownComponent): ValidatorFn {
     },
 })
 export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
-    private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
-    private readonly dropdownService = inject(NaturalDropdownService);
-    private readonly injector = inject(EnvironmentInjector);
+    readonly #element = inject<ElementRef<HTMLElement>>(ElementRef);
+    readonly #dropdownService = inject(NaturalDropdownService);
+    readonly #injector = inject(EnvironmentInjector);
 
     /**
      * Controls the ripple effect, used when opening a dropdown
@@ -147,24 +147,24 @@ export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
     /**
      * Reference of the opened dropdown container
      */
-    private dropdownRef: NaturalDropdownRef | null = null;
+    #dropdownRef: NaturalDropdownRef | null = null;
 
     /**
      * Reference of the component inside the dropdown container
      */
-    private dropdownComponentRef: ComponentRef<DropdownComponent> | null = null;
+    #dropdownComponentRef: ComponentRef<DropdownComponent> | null = null;
 
     /**
      *  Minimum input length (number of chars)
      *  See length attribute
      */
-    private readonly minLength = 5;
+    readonly #minLength = 5;
 
     /**
      * Flag, that, if marked as yes, prevents the opening of the dropdown
      * Is used to prevent dropdown opening when natural-search takes the focus from parent context (like on modal opening)
      */
-    private neutralizeDropdownOpening = false;
+    #neutralizeDropdownOpening = false;
 
     /**
      * Custom management for taking the focus from parent context
@@ -172,9 +172,9 @@ export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
      * But when the focus is given from angular in a parent context (like a dialog) the dropdown would open and we don't want it.
      */
     protected focus(): void {
-        this.neutralizeDropdownOpening = true;
+        this.#neutralizeDropdownOpening = true;
         this.input().nativeElement.focus();
-        this.neutralizeDropdownOpening = false;
+        this.#neutralizeDropdownOpening = false;
     }
 
     public ngOnChanges(): void {
@@ -185,7 +185,9 @@ export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
             this.facet = getFacetFromSelection(facets, this.selection);
 
             if (this.isDropdown()) {
-                const dropdownComponent = this.createComponent(this.facet as DropdownFacet<FacetSelectorConfiguration>);
+                const dropdownComponent = this.#createComponent(
+                    this.facet as DropdownFacet<FacetSelectorConfiguration>,
+                );
                 this.formCtrl.setValidators([isComponentValid(dropdownComponent)]);
                 dropdownComponent.renderedValue.subscribe(value => {
                     this.formCtrl.setValue(value);
@@ -208,12 +210,12 @@ export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
         });
 
         this.input().nativeElement.addEventListener('keyup', () => {
-            if (!this.dropdownRef) {
+            if (!this.#dropdownRef) {
                 return;
             }
 
             if (this.formCtrl.value !== '') {
-                this.dropdownRef.close();
+                this.#dropdownRef.close();
             }
         });
 
@@ -229,7 +231,7 @@ export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
     public get length(): number {
         const text = this.formCtrl.value || this.facet?.display || this.placeholder || '';
 
-        return Math.max(this.minLength, Math.ceil(text.length * 0.9));
+        return Math.max(this.#minLength, Math.ceil(text.length * 0.9));
     }
 
     /**
@@ -240,8 +242,8 @@ export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     public ngOnDestroy(): void {
-        if (this.dropdownComponentRef) {
-            this.dropdownComponentRef.destroy();
+        if (this.#dropdownComponentRef) {
+            this.#dropdownComponentRef.destroy();
         }
     }
 
@@ -258,14 +260,14 @@ export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
         }
 
         if (this.formCtrl.valid && this.formCtrl.dirty) {
-            this.selectionChange.emit(this.getSelection({like: {value: this.formCtrl.value}}));
+            this.selectionChange.emit(this.#getSelection({like: {value: this.formCtrl.value}}));
         }
     }
 
     public clear(): void {
         // Prevent opening the facets list when we are removing a facet
-        this.neutralizeDropdownOpening = true;
-        setTimeout(() => (this.neutralizeDropdownOpening = false));
+        this.#neutralizeDropdownOpening = true;
+        setTimeout(() => (this.#neutralizeDropdownOpening = false));
 
         this.facet = null;
         this.selection = null;
@@ -274,21 +276,21 @@ export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     public openDropdown(): void {
-        if (this.dropdownRef || this.neutralizeDropdownOpening) {
+        if (this.#dropdownRef || this.#neutralizeDropdownOpening) {
             // Prevent to open multiple dropdowns.
             // Happens as we open on "focus", and alt+tab re-activate focus on an element that already had
             // focus when leaving window with another alt+tab
             return;
         }
 
-        this.launchRipple();
+        this.#launchRipple();
 
         // If there is no facet and no string typed, show panel to select the facet
         if (!this.facet && !this.formCtrl.value) {
-            this.openFacetSelectorDropdown(this.dropdownTitle());
+            this.#openFacetSelectorDropdown(this.dropdownTitle());
         } else {
             // If a facet is selected, open specific component dropdown
-            this.openTypeDropdown();
+            this.#openTypeDropdown();
         }
     }
 
@@ -300,11 +302,11 @@ export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
         return !!(this.facet && (this.facet as FlagFacet<FilterGroupConditionField>).condition);
     }
 
-    private createComponent(facet: DropdownFacet<unknown>): DropdownComponent {
+    #createComponent(facet: DropdownFacet<unknown>): DropdownComponent {
         // Always destroy and recreate component
         // Todo : test if facet has changed, if not re-use the component
-        if (this.dropdownComponentRef) {
-            this.dropdownComponentRef.destroy();
+        if (this.#dropdownComponentRef) {
+            this.#dropdownComponentRef.destroy();
         }
 
         const condition = this.selection ? this.selection.condition : null;
@@ -313,15 +315,15 @@ export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
             configuration: facet.configuration,
         };
 
-        const injector = createEnvironmentInjector(this.createProviders(data), this.injector);
-        this.dropdownComponentRef = createComponent(facet.component, {
+        const injector = createEnvironmentInjector(this.#createProviders(data), this.#injector);
+        this.#dropdownComponentRef = createComponent(facet.component, {
             environmentInjector: injector,
         });
 
-        return this.dropdownComponentRef.instance;
+        return this.#dropdownComponentRef.instance;
     }
 
-    private createProviders(data: NaturalDropdownData): StaticProvider[] {
+    #createProviders(data: NaturalDropdownData): StaticProvider[] {
         // Customize injector to allow data and dropdown reference injection in component
         return [
             {
@@ -335,7 +337,7 @@ export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
         ];
     }
 
-    private launchRipple(): void {
+    #launchRipple(): void {
         const rippleRef = this.ripple().launch({
             persistent: true,
             centered: true,
@@ -344,7 +346,7 @@ export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
         rippleRef.fadeOut();
     }
 
-    private openFacetSelectorDropdown(title: string | undefined): void {
+    #openFacetSelectorDropdown(title: string | undefined): void {
         const facets = this.facets();
         if (!facets || (facets && !facets.length)) {
             return;
@@ -358,21 +360,21 @@ export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
             },
         };
 
-        const injectorTokens = this.createProviders(data);
-        this.dropdownRef = this.dropdownService.open(FacetSelectorComponent, this.element, injectorTokens, false);
-        this.dropdownRef.closed.subscribe(result => {
-            this.dropdownRef = null;
+        const injectorTokens = this.#createProviders(data);
+        this.#dropdownRef = this.#dropdownService.open(FacetSelectorComponent, this.#element, injectorTokens, false);
+        this.#dropdownRef.closed.subscribe(result => {
+            this.#dropdownRef = null;
             if (result !== undefined) {
                 if (result.facet) {
-                    this.setFacet(result.facet);
+                    this.#setFacet(result.facet);
                 } else if (result.condition) {
-                    this.setValue(result);
+                    this.#setValue(result);
                 }
             }
         });
     }
 
-    private openTypeDropdown(): void {
+    #openTypeDropdown(): void {
         if (!this.isDropdown()) {
             return;
         }
@@ -384,30 +386,30 @@ export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
             configuration: dropdownFacet.configuration,
         };
 
-        const injectorTokens = this.createProviders(data);
+        const injectorTokens = this.#createProviders(data);
         const component = dropdownFacet.component;
-        this.dropdownRef = this.dropdownService.open(
+        this.#dropdownRef = this.#dropdownService.open(
             component,
-            this.element,
+            this.#element,
             injectorTokens,
             dropdownFacet.showValidateButton !== undefined ? dropdownFacet.showValidateButton : true,
         );
 
-        this.dropdownRef.closed.subscribe(result => {
-            this.dropdownRef = null;
+        this.#dropdownRef.closed.subscribe(result => {
+            this.#dropdownRef = null;
             if (result !== undefined) {
-                this.setValue(result);
+                this.#setValue(result);
             }
         });
     }
 
-    private setFacet(facet: Facet): void {
+    #setFacet(facet: Facet): void {
         this.facet = facet;
 
         if (this.isDropdown()) {
-            this.openTypeDropdown();
+            this.#openTypeDropdown();
         } else if (this.isFlag()) {
-            this.setValue({
+            this.#setValue({
                 condition: (facet as FlagFacet<FilterGroupConditionField>).condition,
             });
         } else {
@@ -415,13 +417,13 @@ export class NaturalInputComponent implements OnInit, OnChanges, OnDestroy {
         }
     }
 
-    private setValue(result: DropdownResult): void {
+    #setValue(result: DropdownResult): void {
         if (this.facet) {
-            this.selectionChange.emit(this.getSelection(result.condition));
+            this.selectionChange.emit(this.#getSelection(result.condition));
         }
     }
 
-    private getSelection(condition: NaturalSearchSelection['condition']): NaturalSearchSelection {
+    #getSelection(condition: NaturalSearchSelection['condition']): NaturalSearchSelection {
         const selection: NaturalSearchSelection = {
             field: this.facet ? this.facet.field : this.searchFieldName(),
             condition: condition,

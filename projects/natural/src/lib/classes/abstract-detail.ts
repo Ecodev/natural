@@ -58,7 +58,7 @@ export class NaturalAbstractDetail<
     protected readonly alertService = inject(NaturalAlertService);
     protected readonly router = inject(Router);
     protected readonly route = inject(ActivatedRoute);
-    private readonly _dialogData: unknown = inject(MAT_DIALOG_DATA, {optional: true});
+    readonly #dialogData: unknown = inject(MAT_DIALOG_DATA, {optional: true});
 
     /**
      * Data retrieved by the server via route resolvers.
@@ -88,8 +88,8 @@ export class NaturalAbstractDetail<
      * so the form does not switch from creation mode to update mode without an actual reload of
      * model from DB (by navigating to update page).
      */
-    private _isUpdatePage = false;
-    private readonly changes = new CumulativeChanges<typeof this.form.getRawValue>();
+    #isUpdatePage = false;
+    readonly #changes = new CumulativeChanges<typeof this.form.getRawValue>();
 
     public constructor(
         // eslint-disable-next-line @angular-eslint/prefer-inject
@@ -111,8 +111,8 @@ export class NaturalAbstractDetail<
         if (this.isPanel) {
             this.initForm();
         } else {
-            const route = isNaturalDialogTriggerProvidedData(this._dialogData)
-                ? this._dialogData.activatedRoute
+            const route = isNaturalDialogTriggerProvidedData(this.#dialogData)
+                ? this.#dialogData.activatedRoute
                 : this.route;
             this.#subscribeToModelFromResolvedData(route);
         }
@@ -160,7 +160,7 @@ export class NaturalAbstractDetail<
      * This should be used instead of checking `data.model.id` directly, in order to type guard and get proper typing
      */
     protected isUpdatePage(): this is {data: {model: ExtractTone<TService>}} {
-        return this._isUpdatePage;
+        return this.#isUpdatePage;
     }
 
     /**
@@ -179,17 +179,17 @@ export class NaturalAbstractDetail<
         ifValid(this.form).subscribe(() => {
             const newValues = this.form.getRawValue();
             if (submitAllFields) {
-                this.changes.initialize({});
+                this.#changes.initialize({});
             }
 
             const toSubmit = {
                 id: this.data.model.id,
-                ...this.changes.differences(newValues),
+                ...this.#changes.differences(newValues),
             };
 
             const update = now ? this.service.updateNow(toSubmit) : this.service.update(toSubmit);
             update.subscribe(model => {
-                this.changes.commit(newValues);
+                this.#changes.commit(newValues);
                 this.alertService.info($localize`Mis à jour`);
                 this.postUpdate(model);
             });
@@ -333,8 +333,8 @@ export class NaturalAbstractDetail<
      * will incorrectly be called exactly 1 time per component instance, even if the object changes via route navigation.
      */
     protected initForm(): void {
-        this._isUpdatePage = !!this.data.model.id;
+        this.#isUpdatePage = !!this.data.model.id;
         this.form = this.service.getFormGroup(this.data.model);
-        this.changes.initialize(this.form.getRawValue());
+        this.#changes.initialize(this.form.getRawValue());
     }
 }

@@ -32,16 +32,16 @@ export class ItemService extends NaturalAbstractModelService<
     boolean,
     {ids: string[]}
 > {
-    private id = 1;
-    private readonly cachedPaginatedItems = new Cache<PaginatedData<Item>>();
-    private readonly cachedCount = new Cache<number>();
+    #id = 1;
+    readonly #cachedPaginatedItems = new Cache<PaginatedData<Item>>();
+    readonly #cachedCount = new Cache<number>();
 
     public constructor() {
         super('user', null, null, null, null, null);
     }
 
     public getItem(withChildren = false, parentsDeep = 0, wantedId?: string): Item {
-        const id = wantedId ?? this.id++;
+        const id = wantedId ?? this.#id++;
         return deepFreeze({
             __typename: 'Item',
             id: '' + id,
@@ -55,8 +55,8 @@ export class ItemService extends NaturalAbstractModelService<
     /**
      * Possibly return correct items with wanted ID or random items
      */
-    private getItems(queryVariablesManager: NaturalQueryVariablesManager): Observable<PaginatedData<Item>> {
-        const paginatedItems = this.cachedPaginatedItems.get(queryVariablesManager, () => {
+    #getItems(queryVariablesManager: NaturalQueryVariablesManager): Observable<PaginatedData<Item>> {
+        const paginatedItems = this.#cachedPaginatedItems.get(queryVariablesManager, () => {
             const wantedIds: string[] | undefined =
                 queryVariablesManager.variables.value?.filter?.groups?.[0]?.conditions?.[0]?.id?.in?.values;
 
@@ -83,11 +83,11 @@ export class ItemService extends NaturalAbstractModelService<
     }
 
     public override watchAll(queryVariablesManager: NaturalQueryVariablesManager): Observable<PaginatedData<Item>> {
-        return queryVariablesManager.variables.pipe(switchMap(() => this.getItems(queryVariablesManager)));
+        return queryVariablesManager.variables.pipe(switchMap(() => this.#getItems(queryVariablesManager)));
     }
 
     public override getAll(queryVariablesManager: NaturalQueryVariablesManager): Observable<PaginatedData<Item>> {
-        return this.getItems(queryVariablesManager);
+        return this.#getItems(queryVariablesManager);
     }
 
     public override getOne(id: string): Observable<Item> {
@@ -129,7 +129,7 @@ export class ItemService extends NaturalAbstractModelService<
     }
 
     public override count(queryVariablesManager: NaturalQueryVariablesManager): Observable<number> {
-        const result = this.cachedCount.get(queryVariablesManager, () => {
+        const result = this.#cachedCount.get(queryVariablesManager, () => {
             const countsList = [0, 5, 10];
             return countsList[Math.floor(Math.random() * countsList.length)];
         });
@@ -138,7 +138,7 @@ export class ItemService extends NaturalAbstractModelService<
     }
 
     public override create(object: ItemInput): Observable<Item> {
-        return of({...object, id: this.id++ as unknown as string, __typename: 'Item'} as Item).pipe(delay(500));
+        return of({...object, id: this.#id++ as unknown as string, __typename: 'Item'} as Item).pipe(delay(500));
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -151,34 +151,34 @@ export class ItemService extends NaturalAbstractModelService<
  * Simple in-memory cache to give same result when given same NaturalQueryVariablesManager values
  */
 class Cache<V> {
-    private readonly cache = new Map<string, V>();
+    readonly #cache = new Map<string, V>();
 
     public get(queryVariablesManager: NaturalQueryVariablesManager, compute: () => V): V {
-        const key = this.getCacheKey(queryVariablesManager);
-        let result = this.cache.get(key);
+        const key = this.#getCacheKey(queryVariablesManager);
+        let result = this.#cache.get(key);
 
         if (typeof result === 'undefined') {
             result = compute();
-            this.cache.set(key, result);
+            this.#cache.set(key, result);
         }
 
         return result;
     }
 
-    private getCacheKey(queryVariablesManager: NaturalQueryVariablesManager): string {
+    #getCacheKey(queryVariablesManager: NaturalQueryVariablesManager): string {
         // Be sure to always have a filter, even empty, for consistant cache keys
         const value = deepClone(queryVariablesManager.variables.value ?? {});
         if (value) {
             value.filter ??= {};
         }
 
-        return this.stringify(value);
+        return this.#stringify(value);
     }
 
     /**
      * Same as `JSON.stringify`, but guarantee predictable order of keys
      */
-    private stringify(obj: any): string {
+    #stringify(obj: any): string {
         const allKeys: string[] = [];
         JSON.stringify(obj, (key, value) => {
             allKeys.push(key);

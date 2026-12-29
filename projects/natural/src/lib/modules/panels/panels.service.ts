@@ -39,12 +39,12 @@ function compareConfigs(a: NaturalPanelConfig, b: NaturalPanelConfig): boolean {
  */
 @Service()
 export class NaturalPanelsService {
-    private readonly router = inject(Router);
-    private readonly dialog = inject(MatDialog);
-    private readonly injector = inject(Injector);
-    private hooksConfig = inject(PanelsHooksConfig);
+    readonly #router = inject(Router);
+    readonly #dialog = inject(MatDialog);
+    readonly #injector = inject(Injector);
+    #hooksConfig = inject(PanelsHooksConfig);
 
-    private readonly panelWidth = '960px';
+    readonly #panelWidth = '960px';
 
     /**
      * Because of this static property Panels are **not** compatible with SSR.
@@ -63,44 +63,44 @@ export class NaturalPanelsService {
      * Cache for panels counter. Works more like an ID.
      * Is used to give an unique identifier to multiple similar panels configurations
      */
-    private counter = 1;
+    #counter = 1;
     /**
      * Class applied to dialog overlay related with panels
      * If change, change CSS too
      */
-    private panelClass = 'panel';
+    #panelClass = 'panel';
 
     /**
      * Cache for panels setup before navigation change.
      * Used to detect panels openings/closings and adapt for new configuration
      */
-    private oldFullConfig: NaturalPanelConfig[] = [];
+    #oldFullConfig: NaturalPanelConfig[] = [];
 
     /**
      * Cache for subscription stop
      */
-    private routeSub?: Subscription;
+    #routeSub?: Subscription;
 
     /**
      * Cache for subscription stop
      */
-    private navSub?: Subscription;
+    #navSub?: Subscription;
 
     /**
      * Horizontal gaps between panels
      */
-    private panelsOffsetH = 35;
+    #panelsOffsetH = 35;
 
     /**
      * Vertical gaps between panels
      */
-    private panelsOffsetV = 40;
+    #panelsOffsetV = 40;
 
     /**
      * Cache of previous screen size
      * Used to change panels stack orientation on small screens
      */
-    private isVertical = false;
+    #isVertical = false;
 
     public constructor() {
         const breakpointObserver = inject(BreakpointObserver);
@@ -110,8 +110,8 @@ export class NaturalPanelsService {
             .observe(Breakpoints.XSmall)
             .pipe(takeUntilDestroyed())
             .subscribe(result => {
-                this.isVertical = result.matches;
-                this.updateComponentsPosition();
+                this.#isVertical = result.matches;
+                this.#updateComponentsPosition();
             });
     }
 
@@ -122,11 +122,11 @@ export class NaturalPanelsService {
      */
     public start(route: ActivatedRoute): void {
         NaturalPanelsService._opened = true;
-        this.routeSub = route.url.subscribe(segments => {
-            this.updatePanels(segments, route.snapshot.data.panelsRoutes);
+        this.#routeSub = route.url.subscribe(segments => {
+            this.#updatePanels(segments, route.snapshot.data.panelsRoutes);
         });
 
-        this.navSub = this.router.events.subscribe(ev => {
+        this.#navSub = this.#router.events.subscribe(ev => {
             if (!(ev instanceof NavigationError)) {
                 return;
             }
@@ -136,30 +136,30 @@ export class NaturalPanelsService {
                 this.stop();
 
                 // This is a bit hackish: we hardcode an impossible url to trigger normal navigation error mechanism
-                this.router.navigateByUrl('panels-reached-invalid-url');
+                this.#router.navigateByUrl('panels-reached-invalid-url');
 
                 return;
             }
 
-            this.counter++;
+            this.#counter++;
 
             // pc stands for "panel counter", required to give an identification to panels with exact same config
             // E.g /new
-            const wantedUrl = ev.url + ';pc=' + this.counter;
+            const wantedUrl = ev.url + ';pc=' + this.#counter;
 
             // Segments matching from wanted url. E.g ~ ['new']
             const wantedUrSegments = new DefaultUrlSerializer().parse(wantedUrl).root.children.primary.segments;
 
             // Don't match any config
-            const wantedConfig = getStackConfig(wantedUrSegments, route.snapshot.data.panelsRoutes, this.injector);
+            const wantedConfig = getStackConfig(wantedUrSegments, route.snapshot.data.panelsRoutes, this.#injector);
 
             if (wantedConfig.length) {
-                return this.appendConfigToCurrentUrl(wantedConfig);
+                return this.#appendConfigToCurrentUrl(wantedConfig);
             }
 
             // Currently activated routes. E.g ['objective', 'objective', 123, 'risk']
             const currentSegments = flatten(
-                this.dialog.openDialogs.map(d => d.componentInstance.panelData.config.route.segments),
+                this.#dialog.openDialogs.map(d => d.componentInstance.panelData.config.route.segments),
             );
 
             // Last segment. E.g ['risk']
@@ -169,21 +169,21 @@ export class NaturalPanelsService {
             const currentAndWantedConfig = getStackConfig(
                 lastOfCurrentSegments.concat(wantedUrSegments),
                 route.snapshot.data.panelsRoutes,
-                this.injector,
+                this.#injector,
             );
 
-            return this.appendConfigToCurrentUrl(currentAndWantedConfig);
+            return this.#appendConfigToCurrentUrl(currentAndWantedConfig);
         });
     }
 
     /**
      * Uses given configuration to add at the end of current url
      */
-    private appendConfigToCurrentUrl(config: NaturalPanelConfig[]): void {
+    #appendConfigToCurrentUrl(config: NaturalPanelConfig[]): void {
         // Navigate to the same url + /risk/new Result : /risk/risk/new
         const newUrl = config.map(conf => segmentsToString(conf.route.segments)).join('/');
 
-        this.router.navigateByUrl(this.router.url + '/' + newUrl);
+        this.#router.navigateByUrl(this.#router.url + '/' + newUrl);
     }
 
     /**
@@ -193,10 +193,10 @@ export class NaturalPanelsService {
      */
     public stop(): void {
         NaturalPanelsService._opened = false;
-        this.routeSub?.unsubscribe();
-        this.navSub?.unsubscribe();
-        this.dialog.closeAll();
-        this.oldFullConfig = [];
+        this.#routeSub?.unsubscribe();
+        this.#navSub?.unsubscribe();
+        this.#dialog.closeAll();
+        this.#oldFullConfig = [];
         this.afterAllClosed.next();
     }
 
@@ -206,22 +206,22 @@ export class NaturalPanelsService {
      * @internal
      */
     public goToPanelByComponent(component: NaturalAbstractPanel): void {
-        this.goToPanelByIndex(this.getPanelIndex(component));
+        this.#goToPanelByIndex(this.#getPanelIndex(component));
     }
 
     /**
      * Go to panel matching given component. Causes an url change.
      */
     public goToPenultimatePanel(): void {
-        this.goToPanelByIndex(this.dialog.openDialogs.length - 2);
+        this.#goToPanelByIndex(this.#dialog.openDialogs.length - 2);
     }
 
     /**
      * Calls the new url that only includes the segments from the panels we want to stay open
      */
-    private goToPanelByIndex(index: number): void {
+    #goToPanelByIndex(index: number): void {
         // Extracts url segments from next panel until last one
-        const url = this.dialog.openDialogs
+        const url = this.#dialog.openDialogs
             .slice(index + 1)
             .map(dialog => {
                 return segmentsToString(dialog.componentInstance.panelData.config.route.segments);
@@ -229,20 +229,20 @@ export class NaturalPanelsService {
             .join('/');
 
         // Remove extra segments and redirects to root
-        this.router.navigateByUrl(this.router.url.replace('/' + url, ''));
+        this.#router.navigateByUrl(this.#router.url.replace('/' + url, ''));
     }
 
     /**
      * Selecting a panel is equivalent to close all those that are in front of him
      * @param index of panel in stack. The most behind (the first one) is 0.
      */
-    private selectPanelByIndex(index: number): Observable<unknown> {
+    #selectPanelByIndex(index: number): Observable<unknown> {
         // Update new panels set positions
-        this.updateComponentsPosition();
+        this.#updateComponentsPosition();
 
         const dialogsToClose = [];
-        for (let i = this.dialog.openDialogs.length - 1; i >= index + 1; i--) {
-            dialogsToClose.push(this.dialog.openDialogs[i]);
+        for (let i = this.#dialog.openDialogs.length - 1; i >= index + 1; i--) {
+            dialogsToClose.push(this.#dialog.openDialogs[i]);
         }
         const allClosed = forkJoin(dialogsToClose.map(dialog => dialog.afterClosed()));
         dialogsToClose.map(dialog => dialog.close());
@@ -253,57 +253,57 @@ export class NaturalPanelsService {
     /**
      * Open new panels if url has changed with new segments
      */
-    private updatePanels(segments: UrlSegment[], routes: NaturalPanelsRouterRule[]): void {
+    #updatePanels(segments: UrlSegment[], routes: NaturalPanelsRouterRule[]): void {
         // Transform url segments into a config with component name and ID if provided in next segment
         // Returns an array of configs, each config represents the content relative to a panel
-        const newFullConfig = getStackConfig(segments, routes, this.injector);
-        const configsToRemove = differenceWith(this.oldFullConfig, newFullConfig, compareConfigs);
-        const configsToAdd = differenceWith(newFullConfig, this.oldFullConfig, compareConfigs);
+        const newFullConfig = getStackConfig(segments, routes, this.#injector);
+        const configsToRemove = differenceWith(this.#oldFullConfig, newFullConfig, compareConfigs);
+        const configsToAdd = differenceWith(newFullConfig, this.#oldFullConfig, compareConfigs);
 
-        const indexOfNextPanel = this.oldFullConfig.length - configsToRemove.length - 1;
+        const indexOfNextPanel = this.#oldFullConfig.length - configsToRemove.length - 1;
 
         if (configsToRemove.length && configsToAdd.length) {
             // Add and remove panels
-            this.selectPanelByIndex(indexOfNextPanel).subscribe(() => {
-                this.openPanels(configsToAdd, newFullConfig).subscribe(() => this.updateComponentsPosition());
+            this.#selectPanelByIndex(indexOfNextPanel).subscribe(() => {
+                this.#openPanels(configsToAdd, newFullConfig).subscribe(() => this.#updateComponentsPosition());
             });
         } else if (configsToRemove.length && !configsToAdd.length) {
             // only remove panels
-            this.selectPanelByIndex(indexOfNextPanel).subscribe(() => {
-                this.updateComponentsPosition();
-                this.refreshPanel(newFullConfig, newFullConfig[indexOfNextPanel], this.dialog.openDialogs.at(-1));
+            this.#selectPanelByIndex(indexOfNextPanel).subscribe(() => {
+                this.#updateComponentsPosition();
+                this.#refreshPanel(newFullConfig, newFullConfig[indexOfNextPanel], this.#dialog.openDialogs.at(-1));
             });
         } else if (!configsToRemove.length && configsToAdd.length) {
             // only add panels
-            this.openPanels(configsToAdd, newFullConfig).subscribe(() => this.updateComponentsPosition());
+            this.#openPanels(configsToAdd, newFullConfig).subscribe(() => this.#updateComponentsPosition());
         }
 
-        this.oldFullConfig = newFullConfig;
+        this.#oldFullConfig = newFullConfig;
     }
 
     /**
      * Resolve all services, then open panels
      */
-    private openPanels(
+    #openPanels(
         newItemsConfig: NaturalPanelConfig[],
         fullConfig: NaturalPanelConfig[],
     ): Observable<Observable<any> | null> {
         const subject = new Subject<Observable<any> | null>();
 
         // Resolve everything before opening a single panel
-        const resolves = newItemsConfig.map(conf => this.getResolvedData(conf));
+        const resolves = newItemsConfig.map(conf => this.#getResolvedData(conf));
 
         // ForkJoin emits when all promises are executed;
         forkJoin(resolves).subscribe(resolvedResult => {
             // For each new config entry, open a new panel
             for (let i = 0; i < newItemsConfig.length; i++) {
                 const config = newItemsConfig[i];
-                const panelData = this.getPanelData(fullConfig, config, resolvedResult[i]);
+                const panelData = this.#getPanelData(fullConfig, config, resolvedResult[i]);
 
-                this.openPanel(config.component, panelData);
+                this.#openPanel(config.component, panelData);
             }
 
-            this.dialog.openDialogs[this.dialog.openDialogs.length - 1].afterOpened().subscribe(() => {
+            this.#dialog.openDialogs[this.#dialog.openDialogs.length - 1].afterOpened().subscribe(() => {
                 subject.next(null);
             });
         });
@@ -311,7 +311,7 @@ export class NaturalPanelsService {
         return subject;
     }
 
-    private getPanelData(
+    #getPanelData(
         fullConfig: NaturalPanelConfig[],
         config: NaturalPanelConfig,
         resolvedResult: Literal,
@@ -326,19 +326,19 @@ export class NaturalPanelsService {
             linkableObjects: [],
         };
 
-        if (this.hooksConfig?.beforeOpenPanel) {
+        if (this.#hooksConfig?.beforeOpenPanel) {
             const event: NaturalPanelsBeforeOpenPanel = {
                 panelData: panelData,
                 fullPanelsConfig: fullConfig,
             };
 
-            panelData = this.hooksConfig.beforeOpenPanel(this.injector, event);
+            panelData = this.#hooksConfig.beforeOpenPanel(this.#injector, event);
         }
 
         return panelData;
     }
 
-    private getResolvedData(config: NaturalPanelConfig): Observable<Record<string, unknown>> {
+    #getResolvedData(config: NaturalPanelConfig): Observable<Record<string, unknown>> {
         if (!config.resolve || (config.resolve && Object.keys(config.resolve).length === 0)) {
             return of({});
         }
@@ -355,41 +355,41 @@ export class NaturalPanelsService {
 
         return forkJoin(resolvedData).pipe(
             // If user is navigating to another page while we are resolving, cancel resolving and thus cancel opening the panel entirely
-            takeUntil(this.router.events.pipe(filter(e => e instanceof NavigationStart))),
+            takeUntil(this.#router.events.pipe(filter(e => e instanceof NavigationStart))),
         );
     }
 
-    private openPanel(componentOrTemplateRef: ComponentType<NaturalAbstractPanel>, panelData: NaturalPanelData): void {
+    #openPanel(componentOrTemplateRef: ComponentType<NaturalAbstractPanel>, panelData: NaturalPanelData): void {
         const conf: MatDialogConfig = {
-            panelClass: this.panelClass,
+            panelClass: this.#panelClass,
             closeOnNavigation: false,
-            hasBackdrop: this.dialog.openDialogs.length === 0,
+            hasBackdrop: this.#dialog.openDialogs.length === 0,
             height: '100%',
-            width: this.panelWidth,
+            width: this.#panelWidth,
             position: {
                 top: '0',
                 right: '0',
             },
         };
 
-        const dialogRef = this.dialog.open<NaturalAbstractPanel>(componentOrTemplateRef, conf);
+        const dialogRef = this.#dialog.open<NaturalAbstractPanel>(componentOrTemplateRef, conf);
 
         // Panelisable interface attributes/functions
         dialogRef.componentInstance.initPanel(panelData);
 
         dialogRef.beforeClosed().subscribe(() => {
-            const index = this.getPanelIndex(dialogRef.componentInstance);
-            this.goToPanelByIndex(index - 1);
+            const index = this.#getPanelIndex(dialogRef.componentInstance);
+            this.#goToPanelByIndex(index - 1);
         });
     }
 
-    private refreshPanel(
+    #refreshPanel(
         fullConfig: NaturalPanelConfig[],
         config: NaturalPanelConfig,
         dialog: MatDialogRef<unknown> | undefined,
     ): void {
-        this.getResolvedData(config).subscribe(resolvedResult => {
-            const panelData = this.getPanelData(fullConfig, config, resolvedResult);
+        this.#getResolvedData(config).subscribe(resolvedResult => {
+            const panelData = this.#getPanelData(fullConfig, config, resolvedResult);
             if (!dialog || !(dialog.componentInstance instanceof NaturalAbstractPanel)) {
                 return;
             }
@@ -403,32 +403,32 @@ export class NaturalPanelsService {
     /**
      * Return panel position (index) by searching matching component
      */
-    private getPanelIndex(component: NaturalAbstractPanel): number {
+    #getPanelIndex(component: NaturalAbstractPanel): number {
         if (!component) {
             return -1;
         }
 
-        return this.dialog.openDialogs.findIndex(dialog => dialog.componentInstance === component);
+        return this.#dialog.openDialogs.findIndex(dialog => dialog.componentInstance === component);
     }
 
     /**
      * Whether the given panel is currently the top, visible, panel. If there are no panels opened at all, then any panel given is considered top, visible, panel.
      */
     public isTopPanel(component: NaturalAbstractPanel): boolean {
-        const length = this.dialog.openDialogs.length;
-        return !length || this.dialog.openDialogs[length - 1]?.componentInstance === component;
+        const length = this.#dialog.openDialogs.length;
+        return !length || this.#dialog.openDialogs[length - 1]?.componentInstance === component;
     }
 
     /**
      * Repositions panels from start until given index
      */
-    private updateComponentsPosition(): void {
-        if (!this.dialog.openDialogs.length) {
+    #updateComponentsPosition(): void {
+        if (!this.#dialog.openDialogs.length) {
             return;
         }
 
         // Select the panels that are still opened, ignore the others because they'll be closed
-        const affectedElements = this.dialog.openDialogs;
+        const affectedElements = this.#dialog.openDialogs;
         for (let i = 0; i < affectedElements.length; i++) {
             const dialog = affectedElements[i];
 
@@ -439,13 +439,13 @@ export class NaturalPanelsService {
             // Assign offset
             const deep = affectedElements.length - 1 - i;
 
-            let position: any = {right: deep * this.panelsOffsetH + 'px'};
-            if (this.isVertical && affectedElements.length > 1) {
-                const top = i * this.panelsOffsetV + 'px';
+            let position: any = {right: deep * this.#panelsOffsetH + 'px'};
+            if (this.#isVertical && affectedElements.length > 1) {
+                const top = i * this.#panelsOffsetV + 'px';
                 position = {top: top, right: '0px'};
-                dialog.updateSize(this.panelWidth, `calc(100% - ${top})`); // call before updatePosition
+                dialog.updateSize(this.#panelWidth, `calc(100% - ${top})`); // call before updatePosition
             } else {
-                dialog.updateSize(this.panelWidth, `100%`);
+                dialog.updateSize(this.#panelWidth, `100%`);
             }
 
             dialog.updatePosition(position);

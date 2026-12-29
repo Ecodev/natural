@@ -72,7 +72,7 @@ export class NaturalSelectHierarchicComponent
     extends AbstractSelect<Literal, string>
     implements OnInit, ControlValueAccessor
 {
-    private readonly hierarchicSelectorDialogService = inject(NaturalHierarchicSelectorDialogService);
+    readonly #hierarchicSelectorDialogService = inject(NaturalHierarchicSelectorDialogService);
 
     /**
      * If provided cause a new select button to appear
@@ -94,13 +94,13 @@ export class NaturalSelectHierarchicComponent
     /**
      * The selected value as an object. The internal value is `internalCtrl.value`, and that is a string.
      */
-    private value: Literal | null = null;
+    #value: Literal | null = null;
 
     /**
      * On Firefox, the combination of <input (focus)> event and dialog opening cause some strange bug where focus event is called multiple
      * times This prevents it.
      */
-    private lockOpenDialog = false;
+    #lockOpenDialog = false;
 
     /**
      * Very important to return something, above all if [select]='displayedValue' attribute value is used
@@ -118,8 +118,8 @@ export class NaturalSelectHierarchicComponent
      * Override parent because our internalCtrl store the textual representation as string instead of raw Literal
      */
     public override writeValue(value: Literal | string | null): void {
-        this.value = value as Literal;
-        this.internalCtrl.setValue(this.getDisplayFn()(this.value));
+        this.#value = value as Literal;
+        this.internalCtrl.setValue(this.getDisplayFn()(this.#value));
     }
 
     public openDialog(): void {
@@ -127,16 +127,16 @@ export class NaturalSelectHierarchicComponent
             return;
         }
 
-        if (this.lockOpenDialog) {
+        if (this.#lockOpenDialog) {
             return;
         }
 
-        const selectAtKey = this.getSelectKey();
+        const selectAtKey = this.#getSelectKey();
         if (!selectAtKey || !this.config) {
             return;
         }
 
-        this.lockOpenDialog = true;
+        this.#lockOpenDialog = true;
 
         if (this.onTouched) {
             this.onTouched();
@@ -145,7 +145,7 @@ export class NaturalSelectHierarchicComponent
         const selected: OrganizedModelSelection = {};
 
         if (this.internalCtrl.value) {
-            selected[selectAtKey] = [this.value];
+            selected[selectAtKey] = [this.#value];
         }
 
         const hierarchicConfig: HierarchicDialogConfig = {
@@ -157,11 +157,11 @@ export class NaturalSelectHierarchicComponent
 
         const dialogFocus: MatDialogConfig = {restoreFocus: false};
 
-        this.hierarchicSelectorDialogService
+        this.#hierarchicSelectorDialogService
             .open(hierarchicConfig, dialogFocus)
             .afterClosed()
             .subscribe(result => {
-                this.lockOpenDialog = false;
+                this.#lockOpenDialog = false;
                 if (result?.hierarchicSelection) {
                     const selection = result.hierarchicSelection;
                     // Find the only selection amongst all possible keys
@@ -175,10 +175,10 @@ export class NaturalSelectHierarchicComponent
     }
 
     public showSelectButton(): boolean {
-        return !!(this.internalCtrl?.enabled && this.selectLabel && this.getSelectKey());
+        return !!(this.internalCtrl?.enabled && this.selectLabel && this.#getSelectKey());
     }
 
-    private getSelectKey(): string | undefined {
+    #getSelectKey(): string | undefined {
         return this.config?.find(c => !!c.selectableAtKey)?.selectableAtKey;
     }
 }

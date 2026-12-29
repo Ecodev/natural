@@ -56,11 +56,11 @@ export type FileSelection = {
     },
 })
 export abstract class NaturalAbstractFile implements OnInit, OnDestroy, OnChanges {
-    private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
+    readonly #element = inject<ElementRef<HTMLElement>>(ElementRef);
     protected readonly naturalFileService = inject(NaturalFileService);
-    private readonly document = inject(DOCUMENT);
+    readonly #document = inject(DOCUMENT);
 
-    private fileElement?: HTMLInputElement;
+    #fileElement: HTMLInputElement | undefined = undefined;
 
     /**
      * Whether we should accept a single file or multiple files
@@ -101,7 +101,7 @@ export abstract class NaturalAbstractFile implements OnInit, OnDestroy, OnChange
      */
     @Input() public broadcast = true;
 
-    private readonly fileChange$ = new Subject<File>();
+    readonly #fileChange$ = new Subject<File>();
 
     /**
      * The single valid file that has been selected.
@@ -109,64 +109,64 @@ export abstract class NaturalAbstractFile implements OnInit, OnDestroy, OnChange
      * It is for convenience of use, and will only emit if there is at least one
      * valid file. See `filesChange` for a more complete output.
      */
-    public readonly fileChange = outputFromObservable(this.fileChange$);
+    public readonly fileChange = outputFromObservable(this.#fileChange$);
 
-    private readonly filesChange$ = new Subject<FileSelection>();
+    readonly #filesChange$ = new Subject<FileSelection>();
 
     /**
      * The list of files that have been selected.
      */
-    public readonly filesChange = outputFromObservable(this.filesChange$);
+    public readonly filesChange = outputFromObservable(this.#filesChange$);
 
     public ngOnDestroy(): void {
-        delete this.fileElement; // faster memory release of dom element
+        this.#fileElement = undefined; // faster memory release of dom element
     }
 
     public ngOnInit(): void {
         if (this.selectable()) {
-            this.enableSelecting();
+            this.#enableSelecting();
         }
 
-        this.getFileElement().multiple = this.multiple();
+        this.#getFileElement().multiple = this.multiple();
     }
 
     public ngOnChanges(changes: SimpleChanges<this>): void {
         if (changes.accept) {
-            this.getFileElement().setAttribute('accept', changes.accept.currentValue || '*');
+            this.#getFileElement().setAttribute('accept', changes.accept.currentValue || '*');
         }
     }
 
-    private getFileElement(): HTMLInputElement {
-        if (this.fileElement) {
-            return this.fileElement;
+    #getFileElement(): HTMLInputElement {
+        if (this.#fileElement) {
+            return this.#fileElement;
         }
 
         // elm is a file input
-        if (isFileInput(this.element.nativeElement)) {
-            this.fileElement = this.element.nativeElement;
+        if (isFileInput(this.#element.nativeElement)) {
+            this.#fileElement = this.#element.nativeElement;
 
-            return this.fileElement;
+            return this.#fileElement;
         }
 
         // create foo file input
-        const label = createInvisibleFileInputWrap(this.document);
-        this.fileElement = label.getElementsByTagName('input')[0];
-        this.fileElement.addEventListener('change', this.changeFn.bind(this));
-        this.element.nativeElement.appendChild(label);
+        const label = createInvisibleFileInputWrap(this.#document);
+        this.#fileElement = label.getElementsByTagName('input')[0];
+        this.#fileElement.addEventListener('change', this.#changeFn.bind(this));
+        this.#element.nativeElement.appendChild(label);
 
-        return this.fileElement;
+        return this.#fileElement;
     }
 
-    private enableSelecting(): void {
-        const elm = this.element.nativeElement;
+    #enableSelecting(): void {
+        const elm = this.#element.nativeElement;
 
         if (isFileInput(elm)) {
-            const bindedHandler = (): void => this.beforeSelect();
+            const bindedHandler = (): void => this.#beforeSelect();
             elm.addEventListener('click', bindedHandler);
             elm.addEventListener('touchstart', bindedHandler);
             return;
         } else {
-            const bindedHandler = (event: Event): boolean => this.clickHandler(event);
+            const bindedHandler = (event: Event): boolean => this.#clickHandler(event);
             elm.addEventListener('click', bindedHandler);
             elm.addEventListener('touchstart', bindedHandler);
             elm.addEventListener('touchend', bindedHandler);
@@ -181,7 +181,7 @@ export abstract class NaturalAbstractFile implements OnInit, OnDestroy, OnChange
 
         forkJoin(
             files.map(file =>
-                this.validate(file).pipe(
+                this.#validate(file).pipe(
                     tap(error => {
                         if (error) {
                             selection.invalid.push({
@@ -196,25 +196,25 @@ export abstract class NaturalAbstractFile implements OnInit, OnDestroy, OnChange
             ),
         ).subscribe(() => {
             if (selection.valid.length) {
-                this.fileChange$.next(selection.valid[0]);
+                this.#fileChange$.next(selection.valid[0]);
             }
 
             if (selection.valid.length || selection.invalid.length) {
-                this.filesChange$.next(selection);
+                this.#filesChange$.next(selection);
 
                 if (this.broadcast) {
                     this.naturalFileService.filesChanged.next(selection);
                 }
             }
 
-            this.getFileElement().value = '';
+            this.#getFileElement().value = '';
         });
     }
 
     /**
      * Called when input has files
      */
-    private changeFn(event: Event): void {
+    #changeFn(event: Event): void {
         if (!(event.target instanceof HTMLInputElement)) {
             return;
         }
@@ -229,8 +229,8 @@ export abstract class NaturalAbstractFile implements OnInit, OnDestroy, OnChange
         this.handleFiles(fileListToArray(fileList));
     }
 
-    private clickHandler(event: Event): boolean {
-        const elm = this.element.nativeElement;
+    #clickHandler(event: Event): boolean {
+        const elm = this.#element.nativeElement;
         if (elm.getAttribute('disabled') || this.fileSelectionDisabled()) {
             return false;
         }
@@ -240,24 +240,24 @@ export abstract class NaturalAbstractFile implements OnInit, OnDestroy, OnChange
             return true;
         }
 
-        const fileElm = this.getFileElement();
+        const fileElm = this.#getFileElement();
         fileElm.click();
-        this.beforeSelect();
+        this.#beforeSelect();
 
         return false;
     }
 
-    private beforeSelect(): void {
-        if (!this.fileElement) {
+    #beforeSelect(): void {
+        if (!this.#fileElement) {
             return;
         }
 
         // if no files in array, be sure browser doesnt prevent reselect of same file (see github issue 27)
-        this.fileElement.value = '';
+        this.#fileElement.value = '';
     }
 
     public onChange(event: Event): void {
-        const fileList = this.getFileElement().files;
+        const fileList = this.#getFileElement().files;
         const files: File[] = fileList ? fileListToArray(fileList) : eventToFiles(event);
 
         if (!files.length) {
@@ -268,7 +268,7 @@ export abstract class NaturalAbstractFile implements OnInit, OnDestroy, OnChange
         this.handleFiles(files);
     }
 
-    private validate(file: File): Observable<string | null> {
+    #validate(file: File): Observable<string | null> {
         const maxSize = this.maxSize();
         return forkJoin<Record<string, ObservableInput<boolean>>>({
             accept: of(acceptType(this.accept(), file.type, file.name)),
@@ -289,8 +289,8 @@ export abstract class NaturalAbstractFile implements OnInit, OnDestroy, OnChange
 
     protected hasObservers(): boolean {
         return (
-            this.fileChange$.observed ||
-            this.filesChange$.observed ||
+            this.#fileChange$.observed ||
+            this.#filesChange$.observed ||
             (this.broadcast && this.naturalFileService.filesChanged.observed)
         );
     }

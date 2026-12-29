@@ -47,7 +47,7 @@ export type TypeSelectConfiguration = {
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class TypeSelectComponent implements DropdownComponent {
-    private readonly destroyRef = inject(DestroyRef);
+    readonly #destroyRef = inject(DestroyRef);
     public readonly renderedValue = new BehaviorSubject<string>('');
     public requireValueCtrl = false;
     public readonly operators = possibleDiscreteOperators;
@@ -61,7 +61,7 @@ export class TypeSelectComponent implements DropdownComponent {
     public items: TypeSelectItem[] = [];
     public readonly configuration: Required<TypeSelectConfiguration>;
 
-    private readonly defaults: Required<TypeSelectConfiguration> = {
+    readonly #defaults: Required<TypeSelectConfiguration> = {
         items: [],
         multiple: true,
         operators: true,
@@ -70,17 +70,17 @@ export class TypeSelectComponent implements DropdownComponent {
     public constructor() {
         const data = inject<NaturalDropdownData<TypeSelectConfiguration>>(NATURAL_DROPDOWN_DATA);
 
-        this.configuration = {...this.defaults, ...data.configuration};
+        this.configuration = {...this.#defaults, ...data.configuration};
 
         // Immediately initValidators and everytime the operator change later
-        this.operatorCtrl.valueChanges.pipe(startWith(null)).subscribe(() => this.initValidators());
+        this.operatorCtrl.valueChanges.pipe(startWith(null)).subscribe(() => this.#initValidators());
 
         merge(this.operatorCtrl.valueChanges, this.valueCtrl.valueChanges).subscribe(() => {
-            const rendered = this.getRenderedValue();
+            const rendered = this.#getRenderedValue();
             this.renderedValue.next(rendered);
         });
 
-        this.reloadCondition(data.condition);
+        this.#reloadCondition(data.condition);
     }
 
     public getId(item: TypeSelectItem): Scalar {
@@ -105,7 +105,7 @@ export class TypeSelectComponent implements DropdownComponent {
         }
 
         const values = this.valueCtrl.value;
-        return this.operatorKeyToCondition(this.operatorCtrl.value, values);
+        return this.#operatorKeyToCondition(this.operatorCtrl.value, values);
     }
 
     public isValid(): boolean {
@@ -116,7 +116,7 @@ export class TypeSelectComponent implements DropdownComponent {
         return this.form.dirty;
     }
 
-    private initValidators(): void {
+    #initValidators(): void {
         const whitelist: PossibleDiscreteOperatorKeys[] = ['is', 'isnot'];
         this.requireValueCtrl = whitelist.includes(this.operatorCtrl.value);
         const validators: ValidatorFn[] = this.requireValueCtrl ? [Validators.required] : [];
@@ -125,31 +125,27 @@ export class TypeSelectComponent implements DropdownComponent {
         this.valueCtrl.updateValueAndValidity();
     }
 
-    private isMultiple(): boolean {
-        return this.configuration.multiple;
-    }
-
-    private getItemById(id: Scalar): TypeSelectItem | undefined {
+    #getItemById(id: Scalar): TypeSelectItem | undefined {
         return this.items.find(item => this.getId(item) === id);
     }
 
-    private reloadCondition(condition: FilterGroupConditionField | null): void {
+    #reloadCondition(condition: FilterGroupConditionField | null): void {
         if (condition) {
-            const operatorKey = this.conditionToOperatorKey(condition);
+            const operatorKey = this.#conditionToOperatorKey(condition);
             this.operatorCtrl.setValue(operatorKey);
         }
 
         // Always reload value, even without condition because we need to load list of available items in all cases
-        this.reloadValue(condition).subscribe(value => {
+        this.#reloadValue(condition).subscribe(value => {
             this.valueCtrl.setValue(value);
-            this.renderedValue.next(this.getRenderedValue());
+            this.renderedValue.next(this.#getRenderedValue());
         });
     }
 
     /**
      * Reload the value from API (`operatorCtrl` should not be touched)
      */
-    private reloadValue(condition: FilterGroupConditionField | null): Observable<Scalar[]> {
+    #reloadValue(condition: FilterGroupConditionField | null): Observable<Scalar[]> {
         const wantedIds = condition?.in?.values ?? [];
 
         const items$ = Array.isArray(this.configuration.items)
@@ -157,7 +153,7 @@ export class TypeSelectComponent implements DropdownComponent {
             : this.configuration.items;
 
         return items$.pipe(
-            takeUntilDestroyed(this.destroyRef),
+            takeUntilDestroyed(this.#destroyRef),
             map(items => {
                 this.items = items;
 
@@ -170,7 +166,7 @@ export class TypeSelectComponent implements DropdownComponent {
         );
     }
 
-    private getRenderedValue(): string {
+    #getRenderedValue(): string {
         const operator = this.operators.find(v => v.key === this.operatorCtrl.value);
         if (!operator || !this.isValid()) {
             return '';
@@ -179,7 +175,7 @@ export class TypeSelectComponent implements DropdownComponent {
         const selection =
             this.valueCtrl.value
                 ?.map((id: Scalar) => {
-                    const item = this.getItemById(id);
+                    const item = this.#getItemById(id);
                     if (item) {
                         return this.getDisplay(item);
                     }
@@ -191,7 +187,7 @@ export class TypeSelectComponent implements DropdownComponent {
         return [operator.label, selection].filter(v => v).join(' ');
     }
 
-    private conditionToOperatorKey(condition: FilterGroupConditionField): PossibleDiscreteOperatorKeys {
+    #conditionToOperatorKey(condition: FilterGroupConditionField): PossibleDiscreteOperatorKeys {
         if (!this.configuration.operators) {
             return 'is';
         }
@@ -209,7 +205,7 @@ export class TypeSelectComponent implements DropdownComponent {
         return 'is';
     }
 
-    private operatorKeyToCondition(key: PossibleDiscreteOperatorKeys, values: Scalar[]): FilterGroupConditionField {
+    #operatorKeyToCondition(key: PossibleDiscreteOperatorKeys, values: Scalar[]): FilterGroupConditionField {
         switch (key) {
             case 'is':
                 return {in: {values: values}};

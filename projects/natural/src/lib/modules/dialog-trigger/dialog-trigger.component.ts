@@ -24,45 +24,45 @@ export type NaturalDialogTriggerRedirectionValues = NavigateCommands | null | un
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class NaturalDialogTriggerComponent<T, D> implements OnDestroy {
-    private readonly dialog = inject(MatDialog);
-    private readonly route = inject(ActivatedRoute);
-    private readonly router = inject(Router);
+    readonly #dialog = inject(MatDialog);
+    readonly #route = inject(ActivatedRoute);
+    readonly #router = inject(Router);
 
-    private readonly dialogRef: MatDialogRef<T, NaturalDialogTriggerRedirectionValues>;
+    readonly #dialogRef: MatDialogRef<T, NaturalDialogTriggerRedirectionValues>;
 
-    private readonly triggerConfig: NaturalDialogTriggerRoutingData<T, D>;
+    readonly #triggerConfig: NaturalDialogTriggerRoutingData<T, D>;
 
     public constructor() {
         // Data from activated route
-        this.triggerConfig = this.route.snapshot.data.trigger as NaturalDialogTriggerRoutingData<T, D>;
+        this.#triggerConfig = this.#route.snapshot.data.trigger as NaturalDialogTriggerRoutingData<T, D>;
 
         // Get data relative to dialog service configuration
-        const {data, ...config} = this.triggerConfig.dialogConfig;
+        const {data, ...config} = this.#triggerConfig.dialogConfig;
         const dialogConfig: MatDialogConfig<NaturalDialogTriggerProvidedData<D>> = {
             ...config,
             data: {
                 data: data,
                 // Set data accessible into component instantiated by the dialog service
-                activatedRoute: this.route,
+                activatedRoute: this.#route,
             },
         };
 
-        this.dialogRef = this.dialog.open<
+        this.#dialogRef = this.#dialog.open<
             T,
             NaturalDialogTriggerProvidedData<D>,
             NaturalDialogTriggerRedirectionValues
-        >(this.triggerConfig.component, dialogConfig);
+        >(this.#triggerConfig.component, dialogConfig);
 
         // Redirect on closing (if applicable)
-        this.dialogRef.beforeClosed().subscribe(exitValue => this.redirect(exitValue));
+        this.#dialogRef.beforeClosed().subscribe(exitValue => this.redirect(exitValue));
     }
 
     /**
      * Called when router leaves route, and so on, closes the modal with undefined value to prevent a new redirection
      */
     public ngOnDestroy(): void {
-        if (this.dialogRef) {
-            this.dialogRef.close(-1); // -1 = no redirection
+        if (this.#dialogRef) {
+            this.#dialogRef.close(-1); // -1 = no redirection
         }
     }
 
@@ -82,13 +82,13 @@ export class NaturalDialogTriggerComponent<T, D> implements OnDestroy {
             return;
         } else if (Array.isArray(exitValue)) {
             // If exit value is navigation commands, redirect to that
-            this.router.navigate(exitValue);
-        } else if (this.triggerConfig.afterClosedRoute) {
+            this.#router.navigate(exitValue);
+        } else if (this.#triggerConfig.afterClosedRoute) {
             // If navigation commands specified in route data, use them
-            this.router.navigate(this.triggerConfig.afterClosedRoute);
+            this.#router.navigate(this.#triggerConfig.afterClosedRoute);
         } else {
             // Anything else: go to parent (caution: parent can't have empty path : ''),
-            this.router.navigate(['.'], {relativeTo: this.route.parent});
+            this.#router.navigate(['.'], {relativeTo: this.#route.parent});
         }
     }
 }

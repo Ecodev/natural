@@ -50,7 +50,7 @@ export class NaturalAbstractNavigableList<
      */
     public readonly ancestorRelationName = input('parent');
 
-    private oldAncertorId: string | null = null;
+    #oldAncertorId: string | null = null;
 
     public breadcrumbs: BreadcrumbItem[] = [];
 
@@ -80,8 +80,8 @@ export class NaturalAbstractNavigableList<
                     (ancestor: BreadcrumbItem) => (this.breadcrumbs = this.getBreadcrumb(ancestor)),
                 );
 
-                const hasAncestorChanged = params.na !== this.oldAncertorId;
-                this.oldAncertorId = params.na;
+                const hasAncestorChanged = params.na !== this.#oldAncertorId;
+                this.#oldAncertorId = params.na;
                 this.clearSearch(hasAncestorChanged);
             } else {
                 navigationConditionValue = {empty: {}};

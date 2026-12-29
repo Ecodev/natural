@@ -49,7 +49,7 @@ export class TypeNumberComponent implements DropdownComponent {
     });
     public requireValueCtrl = false;
     public readonly operators: readonly PossibleComparableOperator[];
-    private readonly defaults: Required<TypeNumberConfiguration> = {
+    readonly #defaults: Required<TypeNumberConfiguration> = {
         min: null,
         max: null,
         step: null,
@@ -59,19 +59,19 @@ export class TypeNumberComponent implements DropdownComponent {
     public constructor() {
         const data = inject<NaturalDropdownData<TypeNumberConfiguration>>(NATURAL_DROPDOWN_DATA);
 
-        this.configuration = {...this.defaults, ...data.configuration};
+        this.configuration = {...this.#defaults, ...data.configuration};
 
         this.operators = this.configuration.nullable ? possibleNullComparableOperators : possibleComparableOperators;
 
         merge(this.operatorCtrl.valueChanges, this.valueCtrl.valueChanges).subscribe(() => {
-            const rendered = this.getRenderedValue();
+            const rendered = this.#getRenderedValue();
             this.renderedValue.next(rendered);
         });
 
         // Immediately initValidators and everytime the operator change later
-        this.operatorCtrl.valueChanges.pipe(startWith(null)).subscribe(() => this.initValidators());
+        this.operatorCtrl.valueChanges.pipe(startWith(null)).subscribe(() => this.#initValidators());
 
-        this.reloadCondition(data.condition);
+        this.#reloadCondition(data.condition);
     }
 
     public getCondition(): FilterGroupConditionField {
@@ -105,7 +105,7 @@ export class TypeNumberComponent implements DropdownComponent {
         }
     }
 
-    private initValidators(): void {
+    #initValidators(): void {
         const blacklist: PossibleComparableOperatorKeys[] = ['any', 'none'];
         this.requireValueCtrl = !blacklist.includes(this.operatorCtrl.value);
         const validators: ValidatorFn[] = this.requireValueCtrl ? [Validators.required] : [];
@@ -127,17 +127,17 @@ export class TypeNumberComponent implements DropdownComponent {
         this.valueCtrl.updateValueAndValidity();
     }
 
-    private reloadCondition(condition: FilterGroupConditionField | null): void {
+    #reloadCondition(condition: FilterGroupConditionField | null): void {
         if (!condition) {
             return;
         }
 
-        const operatorKey = this.conditionToOperatorKey(condition);
+        const operatorKey = this.#conditionToOperatorKey(condition);
         this.operatorCtrl.setValue(operatorKey);
         this.valueCtrl.setValue(condition[operatorKey]?.value);
     }
 
-    private getRenderedValue(): string {
+    #getRenderedValue(): string {
         const operator = this.operators.find(v => v.key === this.operatorCtrl.value);
         if (operator && ['any', 'none'].includes(operator.key)) {
             return operator.label;
@@ -148,7 +148,7 @@ export class TypeNumberComponent implements DropdownComponent {
         }
     }
 
-    private conditionToOperatorKey(condition: FilterGroupConditionField): PossibleComparableOperatorKeys {
+    #conditionToOperatorKey(condition: FilterGroupConditionField): PossibleComparableOperatorKeys {
         if (condition.null?.not) {
             return 'any';
         } else if (condition.null && !condition.null.not) {

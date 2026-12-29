@@ -37,10 +37,7 @@ export class NaturalDebounceService {
     /**
      * Stores the debounced update function
      */
-    private readonly allDebouncedUpdateCache = new Map<
-        UntypedModelService,
-        Map<string, Debounced<UntypedModelService>>
-    >();
+    readonly #allDebouncedUpdateCache = new Map<UntypedModelService, Map<string, Debounced<UntypedModelService>>>();
 
     /**
      * Debounce the `modelService.updateNow()` mutation for a short time. If called multiple times with the same
@@ -56,7 +53,7 @@ export class NaturalDebounceService {
         id: string,
         object: Parameters<T['updateNow']>[0],
     ): ReturnType<T['updateNow']> {
-        const debouncedUpdateCache = this.getMap(modelService);
+        const debouncedUpdateCache = this.#getMap(modelService);
         let debounced = debouncedUpdateCache.get(id) as Debounced<T> | undefined;
 
         if (debounced) {
@@ -72,7 +69,7 @@ export class NaturalDebounceService {
                 wasCancelled = true;
                 debouncer.complete();
                 canceller.complete();
-                this.delete(modelService, id);
+                this.#delete(modelService, id);
             });
 
             const flusher = new Subject<void>();
@@ -88,7 +85,7 @@ export class NaturalDebounceService {
                     raceWith(flusher), // ...unless flusher is triggered
                     take(1),
                     mergeMap(() => {
-                        this.delete(modelService, id);
+                        this.#delete(modelService, id);
 
                         if (wasCancelled || !debounced) {
                             return EMPTY;
@@ -111,7 +108,7 @@ export class NaturalDebounceService {
     }
 
     public cancelOne(modelService: UntypedModelService, id: string): void {
-        const debounced = this.allDebouncedUpdateCache.get(modelService)?.get(id);
+        const debounced = this.#allDebouncedUpdateCache.get(modelService)?.get(id);
         debounced?.canceller.next();
     }
 
@@ -123,9 +120,9 @@ export class NaturalDebounceService {
      * The returned observable will complete when the update completes, even if it errors.
      */
     public flushOne(modelService: UntypedModelService, id: string): Observable<void> {
-        const debounced = this.allDebouncedUpdateCache.get(modelService)?.get(id);
+        const debounced = this.#allDebouncedUpdateCache.get(modelService)?.get(id);
 
-        return this.internalFlush(debounced ? [debounced] : []);
+        return this.#internalFlush(debounced ? [debounced] : []);
     }
 
     /**
@@ -137,12 +134,12 @@ export class NaturalDebounceService {
      */
     public flush(): Observable<void> {
         const all: Debounced<UntypedModelService>[] = [];
-        this.allDebouncedUpdateCache.forEach(map => map.forEach(debounced => all.push(debounced)));
+        this.#allDebouncedUpdateCache.forEach(map => map.forEach(debounced => all.push(debounced)));
 
-        return this.internalFlush(all);
+        return this.#internalFlush(all);
     }
 
-    private internalFlush(debounceds: Debounced<UntypedModelService>[]): Observable<void> {
+    #internalFlush(debounceds: Debounced<UntypedModelService>[]): Observable<void> {
         const all: Observable<unknown>[] = [];
         const allFlusher: Subject<void>[] = [];
 
@@ -172,23 +169,23 @@ export class NaturalDebounceService {
      */
     public get count(): number {
         let count = 0;
-        this.allDebouncedUpdateCache.forEach(map => (count += map.size));
+        this.#allDebouncedUpdateCache.forEach(map => (count += map.size));
 
         return count;
     }
 
-    private getMap<T extends UntypedModelService>(modelService: T): Map<string, Debounced<T>> {
-        let debouncedUpdateCache = this.allDebouncedUpdateCache.get(modelService);
+    #getMap<T extends UntypedModelService>(modelService: T): Map<string, Debounced<T>> {
+        let debouncedUpdateCache = this.#allDebouncedUpdateCache.get(modelService);
         if (!debouncedUpdateCache) {
             debouncedUpdateCache = new Map<string, Debounced<UntypedModelService>>();
-            this.allDebouncedUpdateCache.set(modelService, debouncedUpdateCache);
+            this.#allDebouncedUpdateCache.set(modelService, debouncedUpdateCache);
         }
 
         return debouncedUpdateCache as Map<string, Debounced<T>>;
     }
 
-    private delete(modelService: UntypedModelService, id: string): void {
-        const map = this.allDebouncedUpdateCache.get(modelService);
+    #delete(modelService: UntypedModelService, id: string): void {
+        const map = this.#allDebouncedUpdateCache.get(modelService);
         if (!map) {
             return;
         }
@@ -196,7 +193,7 @@ export class NaturalDebounceService {
         map.delete(id);
 
         if (!map.size) {
-            this.allDebouncedUpdateCache.delete(modelService);
+            this.#allDebouncedUpdateCache.delete(modelService);
         }
     }
 }

@@ -28,7 +28,7 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
     },
 })
 export class NaturalFileDropDirective extends NaturalAbstractFile implements OnInit {
-    private readonly destroyRef = inject(DestroyRef);
+    readonly #destroyRef = inject(DestroyRef);
     public fileOverClass = false;
 
     /**
@@ -36,7 +36,7 @@ export class NaturalFileDropDirective extends NaturalAbstractFile implements OnI
      */
     public readonly fileOver = output<boolean>();
 
-    private readonly rawFileOver = new Subject<boolean>();
+    readonly #rawFileOver = new Subject<boolean>();
 
     public override ngOnInit(): void {
         super.ngOnInit();
@@ -45,9 +45,9 @@ export class NaturalFileDropDirective extends NaturalAbstractFile implements OnI
         // flickering in Chrome when hovering across child HTML element of our host.
         // It's not absolutely perfect and if dragging slowly and precisely we can
         // still see flicker, but it should be better for most normal usages.
-        this.rawFileOver
+        this.#rawFileOver
             .pipe(
-                takeUntilDestroyed(this.destroyRef),
+                takeUntilDestroyed(this.#destroyRef),
                 throttleTime(200, asyncScheduler, {
                     leading: true,
                     trailing: true,
@@ -64,7 +64,7 @@ export class NaturalFileDropDirective extends NaturalAbstractFile implements OnI
             return;
         }
 
-        this.closeDrags();
+        this.#closeDrags();
 
         const files = eventToFiles(event);
         if (!files.length) {
@@ -92,11 +92,11 @@ export class NaturalFileDropDirective extends NaturalAbstractFile implements OnI
             transfer.dropEffect = 'copy';
         }
 
-        this.rawFileOver.next(true);
+        this.#rawFileOver.next(true);
     }
 
-    private closeDrags(): void {
-        this.rawFileOver.next(false);
+    #closeDrags(): void {
+        this.#rawFileOver.next(false);
     }
 
     protected onDragLeave(event: DragEvent): void {
@@ -105,6 +105,6 @@ export class NaturalFileDropDirective extends NaturalAbstractFile implements OnI
         }
 
         stopEvent(event);
-        this.closeDrags();
+        this.#closeDrags();
     }
 }

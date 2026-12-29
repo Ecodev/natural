@@ -28,7 +28,7 @@ type Value = IEnum['value'] | IEnum['value'][];
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class NaturalSelectEnumComponent extends AbstractSelect<Value, Value> implements OnInit, ControlValueAccessor {
-    private readonly enumService = inject(NaturalEnumService);
+    readonly #enumService = inject(NaturalEnumService);
 
     /**
      * The name of the enum type, eg: `"ActionStatus"`
@@ -54,7 +54,7 @@ export class NaturalSelectEnumComponent extends AbstractSelect<Value, Value> imp
 
     public override ngOnInit(): void {
         super.ngOnInit();
-        this.items = this.enumService.get(this.enumName());
+        this.items = this.#enumService.get(this.enumName());
     }
 
     public getDisplayFn(): (item: Value | null) => string {

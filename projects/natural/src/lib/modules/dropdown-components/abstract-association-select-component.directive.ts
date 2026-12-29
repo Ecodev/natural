@@ -43,7 +43,7 @@ export abstract class AbstractAssociationSelectComponent<C> implements DropdownC
         this.configuration = data.configuration;
 
         // Immediately initValidators and everytime the operator change later
-        this.operatorCtrl.valueChanges.pipe(startWith(null)).subscribe(() => this.initValidators());
+        this.operatorCtrl.valueChanges.pipe(startWith(null)).subscribe(() => this.#initValidators());
 
         merge(this.operatorCtrl.valueChanges, this.valueCtrl.valueChanges).subscribe(() => {
             const rendered = this.getRenderedValue();
@@ -70,7 +70,7 @@ export abstract class AbstractAssociationSelectComponent<C> implements DropdownC
         return this.form.dirty;
     }
 
-    private initValidators(): void {
+    #initValidators(): void {
         const whitelist: PossibleDiscreteOperatorKeys[] = ['is', 'isnot'];
         this.requireValueCtrl = whitelist.includes(this.operatorCtrl.value);
         const validators: ValidatorFn[] = this.requireValueCtrl ? [Validators.required] : [];

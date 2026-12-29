@@ -14,7 +14,7 @@ import {DomSanitizer, type SafeHtml} from '@angular/platform-browser';
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class EditorComponent {
-    private readonly domSanitizer = inject(DomSanitizer);
+    readonly #domSanitizer = inject(DomSanitizer);
     public disabled = false;
     public htmlStringBasic = `<h1>Basic</h1>
 <p>Nap all day cat dog hate mouse eat string barf pillow no baths hate everything but kitty poochy. Sleep on keyboard toy mouse squeak roll over. Mesmerizing birds. Poop on grasses licks paws destroy couch intently sniff hand. The dog smells bad gnaw the corn cob.</p>
@@ -84,6 +84,6 @@ export class EditorComponent {
     }
 
     public trustHTML(html: string): SafeHtml {
-        return this.domSanitizer.bypassSecurityTrustHtml(html);
+        return this.#domSanitizer.bypassSecurityTrustHtml(html);
     }
 }

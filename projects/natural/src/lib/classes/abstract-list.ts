@@ -155,7 +155,7 @@ export class NaturalAbstractList<
     /**
      * The default column selection that automatically happened after `<natural-columns-picker>` initialization
      */
-    private defaultSelectedColumns: string[] | null = null;
+    #defaultSelectedColumns: string[] | null = null;
 
     /**
      * Visible (checked) columns
@@ -240,7 +240,7 @@ export class NaturalAbstractList<
     @Input()
     public set forcedVariables(variables: QueryVariables | null | undefined) {
         if (variables) {
-            this.applyForcedVariables(variables);
+            this.#applyForcedVariables(variables);
         }
     }
 
@@ -478,7 +478,7 @@ export class NaturalAbstractList<
     protected initFromRoute(): void {
         // Variables
         if (this.route.snapshot.data.forcedVariables) {
-            this.applyForcedVariables(this.route.snapshot.data.forcedVariables);
+            this.#applyForcedVariables(this.route.snapshot.data.forcedVariables);
         }
 
         // Available columns
@@ -594,7 +594,7 @@ export class NaturalAbstractList<
         return subject;
     }
 
-    private applyForcedVariables(variables: QueryVariables): void {
+    #applyForcedVariables(variables: QueryVariables): void {
         if (variables.filter) {
             this.variablesManager.set('forced-filter', {filter: variables.filter} as ExtractVall<TService>);
         }
@@ -616,11 +616,11 @@ export class NaturalAbstractList<
         }
 
         // The first selection we receive is the default one made by `<natural-columns-picker>`
-        if (!this.defaultSelectedColumns) {
-            this.defaultSelectedColumns = columns;
+        if (!this.#defaultSelectedColumns) {
+            this.#defaultSelectedColumns = columns;
         } else {
             // Persist only if wanted columns are different from default selection
-            const value = isEqual(this.defaultSelectedColumns, columns) ? null : columns.join(',');
+            const value = isEqual(this.#defaultSelectedColumns, columns) ? null : columns.join(',');
             this.persistenceService.persist('col', value, this.route, this.getStorageKey());
         }
     }

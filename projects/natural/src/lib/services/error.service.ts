@@ -9,33 +9,33 @@ import {type GraphQLFormattedError} from 'graphql';
  */
 @Service()
 export class ErrorService {
-    private readonly document = inject(DOCUMENT);
-    private readonly router = inject(Router);
+    readonly #document = inject(DOCUMENT);
+    readonly #router = inject(Router);
 
-    private lastError: Error | GraphQLFormattedError | null = null;
+    #lastError: Error | GraphQLFormattedError | null = null;
 
-    private lastErrorHref: string | null = null;
+    #lastErrorHref: string | null = null;
 
     /**
      * Redirect to error page and display given error
      */
     public redirectError(error: Error | GraphQLFormattedError): void {
         // Don't count error page as a location to have an error
-        const errorLocation = this.document.defaultView?.window.location;
+        const errorLocation = this.#document.defaultView?.window.location;
         if (errorLocation && errorLocation.pathname !== '/error') {
-            this.lastErrorHref = errorLocation.href;
+            this.#lastErrorHref = errorLocation.href;
         }
-        this.lastError = error;
+        this.#lastError = error;
 
-        this.router.navigateByUrl('/error', {skipLocationChange: true});
+        this.#router.navigateByUrl('/error', {skipLocationChange: true});
     }
 
     public getLastError(): Error | GraphQLFormattedError | null {
-        return this.lastError;
+        return this.#lastError;
     }
 
     public getLastErrorHref(): string | null {
-        return this.lastErrorHref;
+        return this.#lastErrorHref;
     }
 
     /**

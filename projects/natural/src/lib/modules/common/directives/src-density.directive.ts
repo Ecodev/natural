@@ -32,7 +32,7 @@ export function densities(src: string, forImageSet: boolean): string {
     selector: 'img[naturalSrcDensity]',
 })
 export class NaturalSrcDensityDirective {
-    private readonly elementRef = inject<ElementRef<HTMLImageElement>>(ElementRef);
+    readonly #elementRef = inject<ElementRef<HTMLImageElement>>(ElementRef);
 
     /**
      * Automatically apply image selection based on screen density.
@@ -68,8 +68,8 @@ export class NaturalSrcDensityDirective {
                 return;
             }
 
-            this.elementRef.nativeElement.src = src;
-            this.elementRef.nativeElement.srcset = densities(src, false);
+            this.#elementRef.nativeElement.src = src;
+            this.#elementRef.nativeElement.srcset = densities(src, false);
         });
     }
 }

@@ -29,14 +29,14 @@ export class TypeOptionsComponent implements DropdownComponent {
     public readonly renderedValue = new BehaviorSubject<string>('');
     public readonly formControl = new FormControl<TypeOption>({} as TypeOption, {nonNullable: true});
     public readonly configuration: Required<TypeOptionsConfiguration>;
-    private readonly defaults: Required<TypeOptionsConfiguration> = {
+    readonly #defaults: Required<TypeOptionsConfiguration> = {
         options: [],
     };
 
     public constructor() {
         const data: NaturalDropdownData<TypeOptionsConfiguration> = inject(NATURAL_DROPDOWN_DATA);
 
-        this.configuration = {...this.defaults, ...data.configuration};
+        this.configuration = {...this.#defaults, ...data.configuration};
 
         if (!this.configuration.options.length) {
             throw new Error('TypeOptions need options, empty array or null given');

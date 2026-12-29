@@ -22,14 +22,14 @@ export class FileService extends NaturalAbstractModelService<
     boolean,
     {ids: string[]}
 > {
-    private id = 1;
+    #id = 1;
 
     public constructor() {
         super('user', null, null, null, null, null);
     }
 
     public getFileModel(): FileModel {
-        const id = this.id++;
+        const id = this.#id++;
         return {
             id: '' + id,
         };
@@ -70,7 +70,7 @@ export class FileService extends NaturalAbstractModelService<
     }
 
     public override create(object: FileModel): Observable<FileModel> {
-        return of({...object, id: this.id++ as any}).pipe(delay(500));
+        return of({...object, id: this.#id++ as any}).pipe(delay(500));
     }
 
     public override delete(): Observable<boolean> {

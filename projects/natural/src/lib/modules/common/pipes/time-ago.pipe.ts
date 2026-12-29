@@ -38,7 +38,7 @@ function toCalendarDay(date: Date | string | number): number {
 export class NaturalTimeAgoPipe implements PipeTransform {
     public fakedNow: number | null = null;
 
-    private getNow(): number {
+    #getNow(): number {
         return this.fakedNow ?? Date.now();
     }
 
@@ -47,7 +47,7 @@ export class NaturalTimeAgoPipe implements PipeTransform {
             return '';
         }
 
-        const now = this.getNow();
+        const now = this.#getNow();
         let $seconds: number;
 
         if (mode === 'date') {

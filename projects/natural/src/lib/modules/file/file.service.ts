@@ -6,7 +6,7 @@ import {type FileModel} from './types';
 // @dynamic
 @Service()
 export class NaturalFileService {
-    private readonly document = inject(DOCUMENT);
+    readonly #document = inject(DOCUMENT);
 
     /**
      * Allow to subscribe to selected files in the entire application. So a
@@ -19,7 +19,7 @@ export class NaturalFileService {
     public readonly filesChanged = new Subject<FileSelection>();
 
     public getDownloadLink(model: FileModel | null): null | string {
-        const window = this.document.defaultView;
+        const window = this.#document.defaultView;
         if (!window) {
             throw new Error('Cannot build download link because `window` is undefined');
         }

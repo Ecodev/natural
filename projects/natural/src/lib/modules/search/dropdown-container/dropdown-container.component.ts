@@ -42,8 +42,8 @@ const EXIT_ANIMATION = '_mat-menu-exit';
     encapsulation: ViewEncapsulation.None,
 })
 export class NaturalDropdownContainerComponent extends BasePortalOutlet implements OnDestroy {
-    private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
-    private readonly focusTrapFactory = inject(ConfigurableFocusTrapFactory);
+    readonly #elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+    readonly #focusTrapFactory = inject(ConfigurableFocusTrapFactory);
     public readonly data = inject(NATURAL_DROPDOWN_CONTAINER_DATA);
 
     public readonly portalOutlet = viewChild.required(CdkPortalOutlet);
@@ -53,8 +53,8 @@ export class NaturalDropdownContainerComponent extends BasePortalOutlet implemen
     /** Current state of the panel animation. */
     protected panelAnimationState: 'void' | 'enter' = 'enter';
 
-    private focusTrap: FocusTrap | null = null;
-    private elementFocusedBeforeDialogWasOpened: HTMLElement | null = null;
+    #focusTrap: FocusTrap | null = null;
+    #elementFocusedBeforeDialogWasOpened: HTMLElement | null = null;
 
     public ngOnDestroy(): void {
         this.closed.complete();
@@ -83,33 +83,33 @@ export class NaturalDropdownContainerComponent extends BasePortalOutlet implemen
 
         if (isExit || state === ENTER_ANIMATION) {
             if (isExit) {
-                this.restoreFocus();
+                this.#restoreFocus();
                 this.closed.next();
             } else {
-                this.trapFocus();
+                this.#trapFocus();
             }
         }
     }
 
-    private trapFocus(): void {
-        if (!this.focusTrap) {
-            this.focusTrap = this.focusTrapFactory.create(this.elementRef.nativeElement);
+    #trapFocus(): void {
+        if (!this.#focusTrap) {
+            this.#focusTrap = this.#focusTrapFactory.create(this.#elementRef.nativeElement);
         }
 
-        this.focusTrap.focusInitialElementWhenReady();
+        this.#focusTrap.focusInitialElementWhenReady();
     }
 
     /** Restores focus to the element that was focused before the dialog opened. */
-    private restoreFocus(): void {
-        const toFocus = this.elementFocusedBeforeDialogWasOpened;
+    #restoreFocus(): void {
+        const toFocus = this.#elementFocusedBeforeDialogWasOpened;
 
         // We need the extra check, because IE can set the `activeElement` to null in some cases.
         if (toFocus && typeof toFocus.focus === 'function') {
             toFocus.focus();
         }
 
-        if (this.focusTrap) {
-            this.focusTrap.destroy();
+        if (this.#focusTrap) {
+            this.#focusTrap.destroy();
         }
     }
 }

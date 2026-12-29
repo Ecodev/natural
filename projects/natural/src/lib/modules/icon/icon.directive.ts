@@ -48,13 +48,13 @@ const naturalRegistered: unique symbol = Symbol('Natural icon registered');
     },
 })
 export class NaturalIconDirective {
-    private readonly platformLocation = inject(PlatformLocation);
-    private readonly matIconRegistry = inject(MatIconRegistry);
-    private readonly domSanitizer = inject(DomSanitizer);
-    private readonly config = inject(NATURAL_ICONS_CONFIG, {optional: true});
-    private readonly matIconComponent = inject(MatIcon, {host: true, self: true});
-    private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-    private readonly document = inject(DOCUMENT);
+    readonly #platformLocation = inject(PlatformLocation);
+    readonly #matIconRegistry = inject(MatIconRegistry);
+    readonly #domSanitizer = inject(DomSanitizer);
+    readonly #config = inject(NATURAL_ICONS_CONFIG, {optional: true});
+    readonly #matIconComponent = inject(MatIcon, {host: true, self: true});
+    readonly #isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+    readonly #document = inject(DOCUMENT);
 
     public readonly naturalIcon = input.required({
         transform: (value: string | null | undefined): string => value ?? '',
@@ -65,49 +65,49 @@ export class NaturalIconDirective {
         const value = this.naturalIcon();
         return {
             name: value,
-            ...(this.config?.[value] ?? {font: value}),
+            ...(this.#config?.[value] ?? {font: value}),
         };
     });
 
     public constructor() {
-        this.registerIcons(this.config ?? {});
+        this.#registerIcons(this.#config ?? {});
 
         effect(() => {
-            this.matIconComponent.fontIcon = undefined!;
-            this.matIconComponent.svgIcon = undefined!;
+            this.#matIconComponent.fontIcon = undefined!;
+            this.#matIconComponent.svgIcon = undefined!;
 
             const icon = this.icon();
             if (icon.font) {
-                this.matIconComponent.fontIcon = icon.font;
+                this.#matIconComponent.fontIcon = icon.font;
             } else if (icon.svg) {
-                this.matIconComponent.svgIcon = icon.name;
+                this.#matIconComponent.svgIcon = icon.name;
             }
         });
     }
 
-    private registerIcons(config: NaturalIconsConfig): void {
+    #registerIcons(config: NaturalIconsConfig): void {
         // Ensure that this specific instance of registry has our our icons
         // exactly once, not less and not more
-        const registry = this.matIconRegistry as any;
+        const registry = this.#matIconRegistry as any;
         if (registry[naturalRegistered]) {
             return;
         }
         registry[naturalRegistered] = true;
 
         const appBaseHref =
-            this.document.defaultView?.window.location.origin + (this.platformLocation.getBaseHrefFromDOM() || '/');
+            this.#document.defaultView?.window.location.origin + (this.#platformLocation.getBaseHrefFromDOM() || '/');
 
         for (const key of Object.keys(config)) {
             const svg = config[key].svg;
             if (!svg) continue;
 
-            if (this.isBrowser) {
-                this.matIconRegistry.addSvgIcon(
+            if (this.#isBrowser) {
+                this.#matIconRegistry.addSvgIcon(
                     key,
-                    this.domSanitizer.bypassSecurityTrustResourceUrl(appBaseHref + svg),
+                    this.#domSanitizer.bypassSecurityTrustResourceUrl(appBaseHref + svg),
                 );
             } else {
-                this.matIconRegistry.addSvgIconLiteral(key, this.domSanitizer.bypassSecurityTrustHtml('<svg></svg>'));
+                this.#matIconRegistry.addSvgIconLiteral(key, this.#domSanitizer.bypassSecurityTrustHtml('<svg></svg>'));
             }
         }
     }

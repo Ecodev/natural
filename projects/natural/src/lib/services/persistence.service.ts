@@ -17,9 +17,9 @@ export const NATURAL_PERSISTENCE_VALIDATOR = new InjectionToken<PersistenceValid
 
 @Service()
 export class NaturalPersistenceService {
-    private readonly router = inject(Router);
-    private readonly sessionStorage = inject(SESSION_STORAGE);
-    private readonly isValid = inject(NATURAL_PERSISTENCE_VALIDATOR, {optional: true}) ?? (() => true); // By default, anything is valid
+    readonly #router = inject(Router);
+    readonly #sessionStorage = inject(SESSION_STORAGE);
+    readonly #isValid = inject(NATURAL_PERSISTENCE_VALIDATOR, {optional: true}) ?? (() => true); // By default, anything is valid
 
     /**
      * Persist in url and local storage the given value with the given key.
@@ -47,14 +47,14 @@ export class NaturalPersistenceService {
     public get(key: string, route: ActivatedRoute, storageKey: string): any | null {
         // From url
         let params = this.getFromUrl(key, route);
-        if (!this.isFalseyValue(params)) {
+        if (!this.#isFalseyValue(params)) {
             this.persistInStorage(key, params, storageKey);
             return params;
         }
 
         // From storage
         params = this.getFromStorage(key, storageKey);
-        if (!this.isFalseyValue(params)) {
+        if (!this.#isFalseyValue(params)) {
             this.persistInUrl(key, params, route);
             return params;
         }
@@ -69,7 +69,7 @@ export class NaturalPersistenceService {
     public getFromUrl(key: string, route: ActivatedRoute): any | null {
         const value = route.snapshot.paramMap.get(key);
 
-        return this.deserialize(key, null, value);
+        return this.#deserialize(key, null, value);
     }
 
     /**
@@ -85,7 +85,7 @@ export class NaturalPersistenceService {
     ): Promise<boolean> {
         const params = clone(route.snapshot.url[route.snapshot.url.length - 1].parameters);
 
-        if (this.isFalseyValue(value)) {
+        if (this.#isFalseyValue(value)) {
             delete params[key];
         } else {
             params[key] = JSON.stringify(value);
@@ -93,14 +93,14 @@ export class NaturalPersistenceService {
 
         navigationExtras = Object.assign(navigationExtras || {}, {relativeTo: route});
 
-        return this.router.navigate(['.', params], navigationExtras);
+        return this.#router.navigate(['.', params], navigationExtras);
     }
 
     // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
     public getFromStorage(key: string, storageKey: string): any | null {
-        const value = this.sessionStorage.getItem(this.getStorageKey(key, storageKey));
+        const value = this.#sessionStorage.getItem(this.#getStorageKey(key, storageKey));
 
-        return this.deserialize(key, storageKey, value);
+        return this.#deserialize(key, storageKey, value);
     }
 
     /**
@@ -108,26 +108,26 @@ export class NaturalPersistenceService {
      * If value is falsy, the entry is removed
      */
     public persistInStorage(key: string, value: unknown, storageKey: string): void {
-        if (this.isFalseyValue(value)) {
-            this.sessionStorage.removeItem(this.getStorageKey(key, storageKey));
+        if (this.#isFalseyValue(value)) {
+            this.#sessionStorage.removeItem(this.#getStorageKey(key, storageKey));
         } else {
-            this.sessionStorage.setItem(this.getStorageKey(key, storageKey), JSON.stringify(value));
+            this.#sessionStorage.setItem(this.#getStorageKey(key, storageKey), JSON.stringify(value));
         }
     }
 
-    private getStorageKey(key: string, storageKey: string): string {
+    #getStorageKey(key: string, storageKey: string): string {
         return storageKey + '-' + key;
     }
 
     // Returns if the given value is falsey
     // Falsey values are : null, undefined and empty string.
     // This cause usually the parameter to be removed from url/storage instead of being stored with no value. Url would be polluted.
-    private isFalseyValue(value: unknown): boolean {
+    #isFalseyValue(value: unknown): boolean {
         return value == null || value === ''; // == means null or undefined;
     }
 
     // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
-    private deserialize(key: string, storageKey: string | null, value: string | null): unknown | null {
+    #deserialize(key: string, storageKey: string | null, value: string | null): unknown | null {
         if (!value) {
             return null;
         }
@@ -139,6 +139,6 @@ export class NaturalPersistenceService {
             // noop
         }
 
-        return this.isValid(key, storageKey, result) ? result : null;
+        return this.#isValid(key, storageKey, result) ? result : null;
     }
 }

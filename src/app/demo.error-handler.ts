@@ -5,10 +5,10 @@ import {type Observable, of} from 'rxjs';
 
 @Service()
 export class DemoLoggerExtra implements NaturalLoggerExtra {
-    private readonly snackBar = inject(MatSnackBar);
+    readonly #snackBar = inject(MatSnackBar);
 
     public getExtras(): Observable<Partial<NaturalLoggerType>> {
-        this.snackBar.open('An error happened', 'Yes', {
+        this.#snackBar.open('An error happened', 'Yes', {
             duration: 3000,
             panelClass: ['snackbar-error'],
             verticalPosition: 'top',

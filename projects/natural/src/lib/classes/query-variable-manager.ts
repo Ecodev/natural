@@ -83,12 +83,12 @@ function mergeConcatArray(destValue: unknown, source: unknown): unknown {
  */
 export class NaturalQueryVariablesManager<T extends QueryVariables = QueryVariables> {
     public readonly variables = new BehaviorSubject<T | undefined>(undefined);
-    private readonly channels = new Map<string, Partial<T>>();
+    readonly #channels = new Map<string, Partial<T>>();
 
     public constructor(queryVariablesManager?: NaturalQueryVariablesManager<T>) {
         if (queryVariablesManager) {
-            this.channels = queryVariablesManager.getChannelsCopy();
-            this.updateVariables();
+            this.#channels = queryVariablesManager.#getChannelsCopy();
+            this.#updateVariables();
         }
     }
 
@@ -98,11 +98,11 @@ export class NaturalQueryVariablesManager<T extends QueryVariables = QueryVariab
     public set(channelName: string, variables: Partial<T> | null | undefined): void {
         // cloneDeep to change reference and prevent some interactions when merge
         if (variables) {
-            this.channels.set(channelName, cloneDeepButSkipFile(variables));
+            this.#channels.set(channelName, cloneDeepButSkipFile(variables));
         } else {
-            this.channels.delete(channelName);
+            this.#channels.delete(channelName);
         }
-        this.updateVariables();
+        this.#updateVariables();
     }
 
     /**
@@ -112,17 +112,17 @@ export class NaturalQueryVariablesManager<T extends QueryVariables = QueryVariab
      * used this changed attribute without having explicitly asked QueryVariablesManager to update it.
      */
     public get(channelName: string): Partial<T> | undefined {
-        return cloneDeepButSkipFile(this.channels.get(channelName));
+        return cloneDeepButSkipFile(this.#channels.get(channelName));
     }
 
     /**
      * Merge variable into a channel, overriding arrays in same channel / key
      */
     public merge(channelName: string, newVariables: Partial<T>): void {
-        const variables = this.channels.get(channelName);
+        const variables = this.#channels.get(channelName);
         if (variables) {
             mergeWith(variables, cloneDeep(newVariables), mergeOverrideArray); // merge preserves references, cloneDeep prevent that
-            this.updateVariables();
+            this.#updateVariables();
         } else {
             this.set(channelName, newVariables);
         }
@@ -133,17 +133,17 @@ export class NaturalQueryVariablesManager<T extends QueryVariables = QueryVariab
      * Note : lodash defaults only defines values on destinations keys that are undefined
      */
     public defaults(channelName: string, newVariables: Partial<T>): void {
-        const variables = this.channels.get(channelName);
+        const variables = this.#channels.get(channelName);
         if (variables) {
             defaultsDeep(variables, newVariables);
-            this.updateVariables();
+            this.#updateVariables();
         } else {
             this.set(channelName, newVariables);
         }
     }
 
-    private getChannelsCopy(): Map<string, Partial<T>> {
-        return new Map<string, Partial<T>>(this.channels);
+    #getChannelsCopy(): Map<string, Partial<T>> {
+        return new Map<string, Partial<T>>(this.#channels);
     }
 
     /**
@@ -151,13 +151,13 @@ export class NaturalQueryVariablesManager<T extends QueryVariables = QueryVariab
      * Arrays are concatenated
      * Filter groups are combined smartly (see mergeGroupList)
      */
-    private updateVariables(): void {
+    #updateVariables(): void {
         const merged: T = {} as T;
 
-        this.channels.forEach(channelVariables => {
+        this.#channels.forEach(channelVariables => {
             if (channelVariables.filter) {
                 // Merge filter's groups first
-                const groups = this.mergeGroupList(
+                const groups = this.#mergeGroupList(
                     merged.filter?.groups ? merged.filter.groups : [],
                     channelVariables.filter.groups || [],
                 );
@@ -186,7 +186,7 @@ export class NaturalQueryVariablesManager<T extends QueryVariables = QueryVariab
      * Only accepts groups with same groupLogic (ignores the first one, because there is no groupLogic in this one)
      * @throws In case two non-empty lists of groups are given and at one of them mix groupLogic value, throws an error
      */
-    private mergeGroupList(groupsA: Literal[], groupsB: Literal[]): Literal {
+    #mergeGroupList(groupsA: Literal[], groupsB: Literal[]): Literal {
         if (groupsA.length === 0 && groupsB.length === 0) {
             return []; // empty listings, return empty lists
         }

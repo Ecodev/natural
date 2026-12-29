@@ -31,58 +31,58 @@ export const activityInterceptor: HttpInterceptorFn = (req, next) => {
  */
 @Service()
 export class NetworkActivityService {
-    private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-    private progress: ProgressBar | null = null;
+    readonly #isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+    #progress: ProgressBar | null = null;
 
     /**
      * Count pending requests
      */
-    private pending = 0;
+    #pending = 0;
 
-    private readonly writableErrors = signal<GraphQLFormattedError[]>([]);
+    readonly #writableErrors = signal<GraphQLFormattedError[]>([]);
 
     /**
      * GraphQL errors that happened recently
      */
-    public readonly errors = this.writableErrors.asReadonly();
+    public readonly errors = this.#writableErrors.asReadonly();
 
     public setProgressRef(progressBar: ProgressBar): void {
-        this.progress = progressBar;
+        this.#progress = progressBar;
     }
 
     /**
      * Notify an XHR started
      */
     public increase(): void {
-        if (!this.isBrowser) {
+        if (!this.#isBrowser) {
             return;
         }
 
-        if (this.pending === 0) {
-            this.progress?.start();
+        if (this.#pending === 0) {
+            this.#progress?.start();
         }
 
-        this.pending++;
+        this.#pending++;
     }
 
     /**
      * Notify an XHR ended (even if unsuccessful)
      */
     public decrease(): void {
-        if (!this.isBrowser) {
+        if (!this.#isBrowser) {
             return;
         }
 
-        this.pending--;
-        if (this.pending < 0) {
-            this.pending = 0;
+        this.#pending--;
+        if (this.#pending < 0) {
+            this.#pending = 0;
         }
 
         // Mark progress a completed, after waiting 20ms in case a refetchQueries would be used
-        if (this.pending === 0) {
+        if (this.#pending === 0) {
             setTimeout(() => {
-                if (this.pending === 0) {
-                    this.progress?.complete();
+                if (this.#pending === 0) {
+                    this.#progress?.complete();
                 }
             }, 20);
         }
@@ -93,7 +93,7 @@ export class NetworkActivityService {
      */
     public addErrors(errors: readonly GraphQLFormattedError[]): void {
         if (errors.length) {
-            this.writableErrors.update(previous => [...previous, ...errors]);
+            this.#writableErrors.update(previous => [...previous, ...errors]);
         }
     }
 
@@ -101,6 +101,6 @@ export class NetworkActivityService {
      * Clear all GraphQL errors
      */
     public clearErrors(): void {
-        this.writableErrors.set([]);
+        this.#writableErrors.set([]);
     }
 }

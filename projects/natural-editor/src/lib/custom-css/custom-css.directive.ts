@@ -45,8 +45,8 @@ let componentCount = 0;
     },
 })
 export class NaturalCustomCssDirective implements OnDestroy {
-    private readonly document = inject(DOCUMENT);
-    private style: HTMLStyleElement | null = null;
+    readonly #document = inject(DOCUMENT);
+    #style: HTMLStyleElement | null = null;
     protected readonly id = 'n' + ++uniqueId;
     public readonly naturalCustomCss = input.required<string | undefined>();
 
@@ -54,19 +54,19 @@ export class NaturalCustomCssDirective implements OnDestroy {
         effect(() => {
             const value = this.naturalCustomCss();
 
-            if (value && !this.style) {
-                this.style = this.document.createElement('style');
-                this.document.head.appendChild(this.style);
+            if (value && !this.#style) {
+                this.#style = this.#document.createElement('style');
+                this.#document.head.appendChild(this.#style);
             }
 
-            if (this.style) {
-                this.style.innerHTML = value ? prefixCss(`[data-natural-id=${this.id}]`, value) : '';
+            if (this.#style) {
+                this.#style.innerHTML = value ? prefixCss(`[data-natural-id=${this.id}]`, value) : '';
             }
         });
     }
 
     public ngOnDestroy(): void {
-        this.style?.remove();
+        this.#style?.remove();
 
         // Reset uniqueId if we have no component alive anymore, so that we never reach max int
         componentCount--;

@@ -43,11 +43,11 @@ import {MatTooltip} from '@angular/material/tooltip';
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class NaturalColumnsPickerComponent implements OnChanges {
-    private readonly destroyRef = inject(DestroyRef);
-    private readonly breakpointObserver = inject(BreakpointObserver);
+    readonly #destroyRef = inject(DestroyRef);
+    readonly #breakpointObserver = inject(BreakpointObserver);
 
-    private _selections?: string[];
-    private _availableColumns: Required<AvailableColumn>[] = [];
+    #selections?: string[];
+    #availableColumns: Required<AvailableColumn>[] = [];
 
     public readonly buttons = input<readonly Readonly<Button>[] | null>([]);
 
@@ -56,7 +56,7 @@ export class NaturalColumnsPickerComponent implements OnChanges {
      */
     @Input()
     public set availableColumns(columns: readonly Readonly<AvailableColumn>[] | undefined) {
-        this._availableColumns =
+        this.#availableColumns =
             columns?.map(column => {
                 return {
                     checked: true,
@@ -76,13 +76,13 @@ export class NaturalColumnsPickerComponent implements OnChanges {
      */
     @Input()
     public set selections(columns: string[] | undefined) {
-        this._selections = columns;
+        this.#selections = columns;
 
-        if (!columns || !this._availableColumns.length) {
+        if (!columns || !this.#availableColumns.length) {
             return;
         }
 
-        this._availableColumns.forEach(col => {
+        this.#availableColumns.forEach(col => {
             col.checked = columns.includes(col.id);
         });
     }
@@ -97,27 +97,27 @@ export class NaturalColumnsPickerComponent implements OnChanges {
      */
     public displayedColumns: Required<AvailableColumn>[] = [];
 
-    public readonly isMobile = this.breakpointObserver.observe(Breakpoints.XSmall).pipe(map(result => result.matches));
+    public readonly isMobile = this.#breakpointObserver.observe(Breakpoints.XSmall).pipe(map(result => result.matches));
 
-    private initColumns(): void {
-        this._availableColumns?.forEach(col => {
-            col.checked = this._selections?.length ? this._selections.includes(col.id) : col.checked;
+    #initColumns(): void {
+        this.#availableColumns?.forEach(col => {
+            col.checked = this.#selections?.length ? this.#selections.includes(col.id) : col.checked;
         });
 
         // Show options only for columns that are not hidden
-        this.displayedColumns = this._availableColumns.filter(col => !col.hidden) ?? [];
+        this.displayedColumns = this.#availableColumns.filter(col => !col.hidden) ?? [];
     }
 
     public updateColumns(): void {
-        const selectedColumns = this._availableColumns.filter(col => col.checked).map(col => col.id);
+        const selectedColumns = this.#availableColumns.filter(col => col.checked).map(col => col.id);
         this.selectionChange.emit(selectedColumns);
     }
 
     public ngOnChanges(changes: SimpleChanges<this>): void {
         // Unfortunately need a timeout to avoid an ExpressionChangedAfterItHasBeenCheckedError on /state/4989/process
-        cancellableTimeout(this.destroyRef).subscribe(() => {
+        cancellableTimeout(this.#destroyRef).subscribe(() => {
             if (changes.availableColumns) {
-                this.initColumns();
+                this.#initColumns();
                 this.updateColumns();
             } else if (changes.selections) {
                 this.updateColumns();

@@ -21,8 +21,8 @@ import {ItemService} from '../../../projects/natural/src/lib/testing/item.servic
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class HierarchicComponent {
-    private itemService = inject(ItemService);
-    private readonly hierarchicDialogService = inject(NaturalHierarchicSelectorDialogService);
+    #itemService = inject(ItemService);
+    readonly #hierarchicDialogService = inject(NaturalHierarchicSelectorDialogService);
 
     public searchFacets: NaturalSearchFacets = [
         {
@@ -51,9 +51,9 @@ export class HierarchicComponent {
 
     public selected: OrganizedModelSelection = {
         any: [
-            this.itemService.getItem(false, 0, '1'),
-            this.itemService.getItem(false, 0, '4'),
-            this.itemService.getItem(false, 0, '16'),
+            this.#itemService.getItem(false, 0, '1'),
+            this.#itemService.getItem(false, 0, '4'),
+            this.#itemService.getItem(false, 0, '16'),
         ],
     };
 
@@ -80,7 +80,7 @@ export class HierarchicComponent {
             allowSelectAll: true,
         };
 
-        this.hierarchicDialogService
+        this.#hierarchicDialogService
             .open(hierarchicConfig)
             .afterClosed()
             .subscribe((result?: HierarchicDialogResult) => {

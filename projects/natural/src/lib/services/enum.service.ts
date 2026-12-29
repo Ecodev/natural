@@ -34,14 +34,14 @@ export type IEnum = {
 
 @Service()
 export class NaturalEnumService {
-    private readonly apollo = inject(Apollo);
+    readonly #apollo = inject(Apollo);
 
     /**
      * Return a list of observable enumerables considering the given name
      */
     public get(name: string): Observable<IEnum[]> {
         // Load possible action statuses
-        return this.apollo
+        return this.#apollo
             .query<EnumType>({
                 query: enumTypeQuery,
                 variables: {name: name},

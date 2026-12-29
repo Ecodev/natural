@@ -59,8 +59,7 @@ export type HierarchicDialogConfig = {
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class NaturalHierarchicSelectorDialogComponent {
-    private dialogRef =
-        inject<MatDialogRef<NaturalHierarchicSelectorDialogComponent, HierarchicDialogResult>>(MatDialogRef);
+    #dialogRef = inject<MatDialogRef<NaturalHierarchicSelectorDialogComponent, HierarchicDialogResult>>(MatDialogRef);
 
     /**
      * Set of hierarchic configurations to pass as attribute to HierarchicComponent
@@ -85,6 +84,6 @@ export class NaturalHierarchicSelectorDialogComponent {
             searchSelections: clone(this.searchSelectionsOutput),
         };
 
-        this.dialogRef.close(result);
+        this.#dialogRef.close(result);
     }
 }

@@ -65,7 +65,7 @@ type Style = Partial<CSSStyleDeclaration>;
     },
 })
 export class NaturalAvatarComponent {
-    private readonly avatarService = inject(AvatarService);
+    readonly #avatarService = inject(AvatarService);
 
     public readonly image = input<string | null>();
     public readonly initials = input<string | null>();
@@ -78,9 +78,9 @@ export class NaturalAvatarComponent {
     public readonly borderRadius = input('');
     public readonly textMaximumLength = input(2);
 
-    private readonly sources = linkedSignal<{currentIndex: number; sources: Source[]}>(() => {
+    readonly #sources = linkedSignal<{currentIndex: number; sources: Source[]}>(() => {
         const sources: Source[] = [];
-        for (const [propName, creator] of this.avatarService.getCreators()) {
+        for (const [propName, creator] of this.#avatarService.getCreators()) {
             const value = this[propName]();
             if (value) {
                 sources.push(new creator(value));
@@ -88,13 +88,13 @@ export class NaturalAvatarComponent {
         }
 
         return {
-            currentIndex: this.findNextNonFailingIndex(-1, sources),
+            currentIndex: this.#findNextNonFailingIndex(-1, sources),
             sources,
         };
     });
 
     protected readonly currentSource = computed<Source | undefined>(() => {
-        const sources = this.sources();
+        const sources = this.#sources();
 
         return sources.sources[sources.currentIndex];
     });
@@ -109,20 +109,20 @@ export class NaturalAvatarComponent {
     public tryNextSource(): void {
         const previousSource = this.currentSource();
         if (previousSource) {
-            this.avatarService.markSourceAsFailed(previousSource);
+            this.#avatarService.markSourceAsFailed(previousSource);
         }
 
-        const {currentIndex, sources} = this.sources();
-        this.sources.set({
-            currentIndex: this.findNextNonFailingIndex(currentIndex, sources),
+        const {currentIndex, sources} = this.#sources();
+        this.#sources.set({
+            currentIndex: this.#findNextNonFailingIndex(currentIndex, sources),
             sources,
         });
     }
 
-    private findNextNonFailingIndex(currentIndex: number, sources: Source[]): number {
+    #findNextNonFailingIndex(currentIndex: number, sources: Source[]): number {
         while (++currentIndex < sources.length) {
             const source = sources[currentIndex];
-            if (source && !this.avatarService.sourceHasFailedBefore(source)) {
+            if (source && !this.#avatarService.sourceHasFailedBefore(source)) {
                 return currentIndex;
             }
         }
@@ -138,7 +138,7 @@ export class NaturalAvatarComponent {
 
         const backgroundColor = bgColor
             ? bgColor
-            : this.avatarService.getRandomColor(this.currentSource()?.getValue() ?? '');
+            : this.#avatarService.getRandomColor(this.currentSource()?.getValue() ?? '');
 
         return {
             textAlign: 'center',

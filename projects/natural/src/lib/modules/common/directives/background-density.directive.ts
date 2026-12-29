@@ -5,7 +5,7 @@ import {densities} from './src-density.directive';
     selector: '[naturalBackgroundDensity]',
 })
 export class NaturalBackgroundDensityDirective {
-    private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+    readonly #elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
     /**
      * Automatically apply background image selection based on screen density.
@@ -44,18 +44,18 @@ export class NaturalBackgroundDensityDirective {
             const src = this.naturalBackgroundDensity();
 
             if (src.startsWith('url(')) {
-                this.elementRef.nativeElement.style.backgroundImage = src;
+                this.#elementRef.nativeElement.style.backgroundImage = src;
                 return;
             }
 
             // Always include a fallback with standard syntax for browsers that don't support at all, or don't support without
             // prefixes (eg: Chrome v88 that we still see in production)
             const fallback = src ? `url(${src})` : '';
-            this.elementRef.nativeElement.style.backgroundImage = fallback;
+            this.#elementRef.nativeElement.style.backgroundImage = fallback;
 
             const responsive = densities(src, true);
             if (responsive) {
-                this.elementRef.nativeElement.style.backgroundImage = responsive;
+                this.#elementRef.nativeElement.style.backgroundImage = responsive;
             }
         });
     }

@@ -49,8 +49,8 @@ export type TypeDateConfiguration<D = Date> = {
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class TypeDateComponent<D = any> implements DropdownComponent {
-    private dateAdapter = inject<DateAdapter<D>>(DateAdapter);
-    private dateFormats = inject(MAT_DATE_FORMATS);
+    #dateAdapter = inject<DateAdapter<D>>(DateAdapter);
+    #dateFormats = inject(MAT_DATE_FORMATS);
 
     public readonly renderedValue = new BehaviorSubject<string>('');
     public readonly configuration: Required<TypeDateConfiguration<D>>;
@@ -66,7 +66,7 @@ export class TypeDateComponent<D = any> implements DropdownComponent {
         today: this.todayCtrl,
     });
 
-    private readonly defaults: Required<TypeDateConfiguration<D>> = {
+    readonly #defaults: Required<TypeDateConfiguration<D>> = {
         min: null,
         max: null,
         nullable: false,
@@ -75,13 +75,13 @@ export class TypeDateComponent<D = any> implements DropdownComponent {
     public constructor() {
         const data = inject<NaturalDropdownData<TypeDateConfiguration<D>>>(NATURAL_DROPDOWN_DATA);
 
-        this.configuration = {...this.defaults, ...data.configuration};
+        this.configuration = {...this.#defaults, ...data.configuration};
 
         this.operators = this.configuration.nullable ? possibleNullComparableOperators : possibleComparableOperators;
 
         this.todayCtrl.valueChanges.pipe(takeUntilDestroyed()).subscribe(isToday => {
             if (isToday) {
-                this.valueCtrl.setValue(this.dateAdapter.today());
+                this.valueCtrl.setValue(this.#dateAdapter.today());
                 this.valueCtrl.disable();
             } else {
                 this.valueCtrl.enable();
@@ -90,12 +90,12 @@ export class TypeDateComponent<D = any> implements DropdownComponent {
 
         merge(this.operatorCtrl.valueChanges, this.valueCtrl.valueChanges, this.todayCtrl.valueChanges)
             .pipe(takeUntilDestroyed())
-            .subscribe(() => this.renderedValue.next(this.getRenderedValue()));
+            .subscribe(() => this.renderedValue.next(this.#getRenderedValue()));
 
         // Immediately initValidators and everytime the operator change later
-        this.operatorCtrl.valueChanges.pipe(startWith(null)).subscribe(() => this.initValidators());
+        this.operatorCtrl.valueChanges.pipe(startWith(null)).subscribe(() => this.#initValidators());
 
-        this.reloadCondition(data.condition);
+        this.#reloadCondition(data.condition);
     }
 
     public getCondition(): FilterGroupConditionField {
@@ -115,8 +115,8 @@ export class TypeDateComponent<D = any> implements DropdownComponent {
             date = 'today';
             dayAfter = 'tomorrow';
         } else {
-            date = serialize(this.dateAdapter, this.valueCtrl.value);
-            dayAfter = serialize(this.dateAdapter, this.getDayAfter(this.valueCtrl.value));
+            date = serialize(this.#dateAdapter, this.valueCtrl.value);
+            dayAfter = serialize(this.#dateAdapter, this.#getDayAfter(this.valueCtrl.value));
         }
 
         if (operator === 'equal') {
@@ -148,7 +148,7 @@ export class TypeDateComponent<D = any> implements DropdownComponent {
         return this.form.dirty;
     }
 
-    private reloadCondition(condition: FilterGroupConditionField | null): void {
+    #reloadCondition(condition: FilterGroupConditionField | null): void {
         if (!condition) {
             return;
         }
@@ -156,17 +156,17 @@ export class TypeDateComponent<D = any> implements DropdownComponent {
         // Special case for '='
         if (condition.greaterOrEqual && condition.less) {
             this.operatorCtrl.setValue('equal');
-            this.setTodayOrDate(condition.greaterOrEqual.value);
+            this.#setTodayOrDate(condition.greaterOrEqual.value);
 
             return;
         }
 
-        const operatorKey = this.conditionToOperatorKey(condition);
+        const operatorKey = this.#conditionToOperatorKey(condition);
         this.operatorCtrl.setValue(operatorKey);
-        this.setTodayOrDate(condition[operatorKey]?.value);
+        this.#setTodayOrDate(condition[operatorKey]?.value);
     }
 
-    private conditionToOperatorKey(condition: FilterGroupConditionField): PossibleComparableOperatorKeys {
+    #conditionToOperatorKey(condition: FilterGroupConditionField): PossibleComparableOperatorKeys {
         if (condition.null?.not) {
             return 'any';
         } else if (condition.null && !condition.null.not) {
@@ -176,44 +176,44 @@ export class TypeDateComponent<D = any> implements DropdownComponent {
         }
     }
 
-    private setTodayOrDate(value: Scalar): void {
+    #setTodayOrDate(value: Scalar): void {
         if (value === 'today') {
-            this.valueCtrl.setValue(this.dateAdapter.today());
+            this.valueCtrl.setValue(this.#dateAdapter.today());
             this.todayCtrl.setValue(true);
         } else {
-            this.valueCtrl.setValue(this.dateAdapter.deserialize(value));
+            this.valueCtrl.setValue(this.#dateAdapter.deserialize(value));
             this.todayCtrl.setValue(false);
         }
     }
 
-    private initValidators(): void {
+    #initValidators(): void {
         const blacklist: PossibleComparableOperatorKeys[] = ['any', 'none'];
         this.requireValueCtrl = !blacklist.includes(this.operatorCtrl.value);
         const validators: ValidatorFn[] = this.requireValueCtrl ? [Validators.required] : [];
         if (this.configuration.min) {
-            validators.push(dateMin(this.dateAdapter, this.configuration.min));
+            validators.push(dateMin(this.#dateAdapter, this.configuration.min));
         }
 
         if (this.configuration.max) {
-            validators.push(dateMax(this.dateAdapter, this.configuration.max));
+            validators.push(dateMax(this.#dateAdapter, this.configuration.max));
         }
 
         this.valueCtrl.setValidators(validators);
         this.valueCtrl.updateValueAndValidity();
     }
 
-    private getDayAfter(date: D): D {
-        return this.dateAdapter.addCalendarDays(this.dateAdapter.clone(date), 1);
+    #getDayAfter(date: D): D {
+        return this.#dateAdapter.addCalendarDays(this.#dateAdapter.clone(date), 1);
     }
 
-    private getRenderedValue(): string {
+    #getRenderedValue(): string {
         const operator = this.operators.find(v => v.key === this.operatorCtrl.value);
 
         let value = '';
         if (this.todayCtrl.value) {
             value = $localize`Aujourd'hui`;
         } else if (this.valueCtrl.value) {
-            value = this.dateAdapter.format(this.valueCtrl.value, this.dateFormats.display.dateInput);
+            value = this.#dateAdapter.format(this.valueCtrl.value, this.#dateFormats.display.dateInput);
         }
 
         if (operator && ['any', 'none'].includes(operator.key)) {

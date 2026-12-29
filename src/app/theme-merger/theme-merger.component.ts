@@ -44,96 +44,96 @@ import {
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class ThemeMergerComponent implements OnInit {
-    private readonly document = inject(DOCUMENT);
-    private readonly localStorage = inject(LOCAL_STORAGE);
-    private readonly alertService = inject(NaturalAlertService);
+    readonly #document = inject(DOCUMENT);
+    readonly #localStorage = inject(LOCAL_STORAGE);
+    readonly #alertService = inject(NaturalAlertService);
     private readonly theme2Upload = viewChild<ElementRef<HTMLInputElement>>('theme2Upload');
     protected readonly camelToKebab = camelToKebab;
 
     protected theme1: ThemeData | null = null;
     protected theme2: ThemeData | null = null;
-    private _themeName = 'natural';
-    private theme1RightColumnSelectedVariations = new Set<SchemeVariation>(['dark']);
+    #themeName = 'natural';
+    #theme1RightColumnSelectedVariations = new Set<SchemeVariation>(['dark']);
     protected showPropertyNames = true;
     protected primary = '0086B2';
     protected secondary = '';
     protected tertiary = 'FF960B';
-    private _lightModeEnabled = true;
-    private _darkModeEnabled = true;
+    #lightModeEnabled = true;
+    #darkModeEnabled = true;
 
-    private readonly THEME_NAME_STORAGE_KEY = 'theme-merger-theme-name';
-    private readonly LIGHT_MODE_STORAGE_KEY = 'theme-merger-light-mode';
-    private readonly DARK_MODE_STORAGE_KEY = 'theme-merger-dark-mode';
+    readonly #THEME_NAME_STORAGE_KEY = 'theme-merger-theme-name';
+    readonly #LIGHT_MODE_STORAGE_KEY = 'theme-merger-light-mode';
+    readonly #DARK_MODE_STORAGE_KEY = 'theme-merger-dark-mode';
 
     protected get themeName(): string {
-        return this._themeName;
+        return this.#themeName;
     }
 
     protected set themeName(value: string) {
-        this._themeName = value;
-        this.saveThemeNameToLocalStorage();
+        this.#themeName = value;
+        this.#saveThemeNameToLocalStorage();
     }
 
     protected get lightModeEnabled(): boolean {
-        return this._lightModeEnabled;
+        return this.#lightModeEnabled;
     }
 
     protected set lightModeEnabled(value: boolean) {
-        this._lightModeEnabled = value;
-        this.saveLightModeToLocalStorage();
+        this.#lightModeEnabled = value;
+        this.#saveLightModeToLocalStorage();
     }
 
     protected get darkModeEnabled(): boolean {
-        return this._darkModeEnabled;
+        return this.#darkModeEnabled;
     }
 
     protected set darkModeEnabled(value: boolean) {
-        this._darkModeEnabled = value;
-        this.saveDarkModeToLocalStorage();
+        this.#darkModeEnabled = value;
+        this.#saveDarkModeToLocalStorage();
     }
 
     public ngOnInit(): void {
-        this.loadThemeNameFromLocalStorage();
-        this.loadLightModeFromLocalStorage();
-        this.loadDarkModeFromLocalStorage();
+        this.#loadThemeNameFromLocalStorage();
+        this.#loadLightModeFromLocalStorage();
+        this.#loadDarkModeFromLocalStorage();
     }
 
-    private loadThemeNameFromLocalStorage(): void {
-        const savedThemeName = this.localStorage.getItem(this.THEME_NAME_STORAGE_KEY);
+    #loadThemeNameFromLocalStorage(): void {
+        const savedThemeName = this.#localStorage.getItem(this.#THEME_NAME_STORAGE_KEY);
         if (savedThemeName) {
-            this._themeName = savedThemeName;
+            this.#themeName = savedThemeName;
         }
     }
 
-    private saveThemeNameToLocalStorage(): void {
-        this.localStorage.setItem(this.THEME_NAME_STORAGE_KEY, this._themeName);
+    #saveThemeNameToLocalStorage(): void {
+        this.#localStorage.setItem(this.#THEME_NAME_STORAGE_KEY, this.#themeName);
     }
 
-    private loadLightModeFromLocalStorage(): void {
-        const savedLightMode = this.localStorage.getItem(this.LIGHT_MODE_STORAGE_KEY);
+    #loadLightModeFromLocalStorage(): void {
+        const savedLightMode = this.#localStorage.getItem(this.#LIGHT_MODE_STORAGE_KEY);
         if (savedLightMode !== null) {
-            this._lightModeEnabled = savedLightMode === 'true';
+            this.#lightModeEnabled = savedLightMode === 'true';
         }
     }
 
-    private saveLightModeToLocalStorage(): void {
-        this.localStorage.setItem(this.LIGHT_MODE_STORAGE_KEY, String(this._lightModeEnabled));
+    #saveLightModeToLocalStorage(): void {
+        this.#localStorage.setItem(this.#LIGHT_MODE_STORAGE_KEY, String(this.#lightModeEnabled));
     }
 
-    private loadDarkModeFromLocalStorage(): void {
-        const savedDarkMode = this.localStorage.getItem(this.DARK_MODE_STORAGE_KEY);
+    #loadDarkModeFromLocalStorage(): void {
+        const savedDarkMode = this.#localStorage.getItem(this.#DARK_MODE_STORAGE_KEY);
         if (savedDarkMode !== null) {
-            this._darkModeEnabled = savedDarkMode === 'true';
+            this.#darkModeEnabled = savedDarkMode === 'true';
         }
     }
 
-    private saveDarkModeToLocalStorage(): void {
-        this.localStorage.setItem(this.DARK_MODE_STORAGE_KEY, String(this._darkModeEnabled));
+    #saveDarkModeToLocalStorage(): void {
+        this.#localStorage.setItem(this.#DARK_MODE_STORAGE_KEY, String(this.#darkModeEnabled));
     }
 
-    private readonly lightVariations: SchemeVariation[] = ['light', 'light-medium-contrast', 'light-high-contrast'];
-    private readonly darkVariations: SchemeVariation[] = ['dark', 'dark-medium-contrast', 'dark-high-contrast'];
-    private readonly allVariations: SchemeVariation[] = [...this.lightVariations, ...this.darkVariations];
+    readonly #lightVariations: SchemeVariation[] = ['light', 'light-medium-contrast', 'light-high-contrast'];
+    readonly #darkVariations: SchemeVariation[] = ['dark', 'dark-medium-contrast', 'dark-high-contrast'];
+    readonly #allVariations: SchemeVariation[] = [...this.#lightVariations, ...this.#darkVariations];
 
     protected clearTheme2(): void {
         this.theme2 = null;
@@ -162,9 +162,9 @@ export class ThemeMergerComponent implements OnInit {
                     const tokensByVariation = new Map<SchemeVariation, ThemeToken[]>();
 
                     // Parse all available variations
-                    this.allVariations.forEach(variation => {
+                    this.#allVariations.forEach(variation => {
                         if (theme.schemes![variation]) {
-                            tokensByVariation.set(variation, this.parseTokens(theme.schemes![variation]));
+                            tokensByVariation.set(variation, this.#parseTokens(theme.schemes![variation]));
                         }
                     });
 
@@ -203,7 +203,7 @@ export class ThemeMergerComponent implements OnInit {
                 }
             } catch (error) {
                 console.error('Error parsing JSON file:', error);
-                this.alertService.error(
+                this.#alertService.error(
                     'Error parsing JSON file. Please ensure it is a valid Material Design 3 theme file.',
                 );
             }
@@ -212,7 +212,7 @@ export class ThemeMergerComponent implements OnInit {
         reader.readAsText(file);
     }
 
-    private parseTokens(lightScheme: Record<string, string>): ThemeToken[] {
+    #parseTokens(lightScheme: Record<string, string>): ThemeToken[] {
         return Object.entries(lightScheme).map(([name, hex]) => ({
             name,
             hex: hex.startsWith('#') ? hex : `#${hex}`,
@@ -283,7 +283,7 @@ export class ThemeMergerComponent implements OnInit {
         const result: {variation: SchemeVariation; token: ThemeToken}[] = [];
 
         // Return tokens only for selected variations, in the order of variations array
-        this.allVariations.forEach(variation => {
+        this.#allVariations.forEach(variation => {
             if (theme.selectedVariations.has(variation)) {
                 const tokens = theme.tokensByVariation.get(variation);
                 const token = tokens?.find(t => t.name === tokenName);
@@ -297,19 +297,19 @@ export class ThemeMergerComponent implements OnInit {
     }
 
     protected getVariationsForTheme(themeNumber: 1 | 2): SchemeVariation[] {
-        return themeNumber === 1 ? this.lightVariations : this.darkVariations;
+        return themeNumber === 1 ? this.#lightVariations : this.#darkVariations;
     }
 
     protected getRightTheme(): ThemeData {
         return this.theme2 ?? this.theme1!;
     }
 
-    private getRightThemeSelectedVariations(): Set<SchemeVariation> {
-        return this.theme2 ? this.theme2.selectedVariations : this.theme1RightColumnSelectedVariations;
+    #getRightThemeSelectedVariations(): Set<SchemeVariation> {
+        return this.theme2 ? this.theme2.selectedVariations : this.#theme1RightColumnSelectedVariations;
     }
 
     protected isVariationSelectedRight(variation: SchemeVariation): boolean {
-        return this.getRightThemeSelectedVariations().has(variation);
+        return this.#getRightThemeSelectedVariations().has(variation);
     }
 
     protected toggleVariationRight(variation: SchemeVariation): void {
@@ -320,13 +320,13 @@ export class ThemeMergerComponent implements OnInit {
                 this.toggleVariation(this.theme2, variation);
             } else {
                 // Use separate state for theme1 as right column
-                if (this.theme1RightColumnSelectedVariations.has(variation)) {
-                    this.theme1RightColumnSelectedVariations.delete(variation);
+                if (this.#theme1RightColumnSelectedVariations.has(variation)) {
+                    this.#theme1RightColumnSelectedVariations.delete(variation);
                 } else {
-                    this.theme1RightColumnSelectedVariations.add(variation);
+                    this.#theme1RightColumnSelectedVariations.add(variation);
                 }
                 // Trigger change detection
-                this.theme1RightColumnSelectedVariations = new Set(this.theme1RightColumnSelectedVariations);
+                this.#theme1RightColumnSelectedVariations = new Set(this.#theme1RightColumnSelectedVariations);
             }
         }
     }
@@ -334,10 +334,10 @@ export class ThemeMergerComponent implements OnInit {
     protected getTokensForNameRight(tokenName: string): {variation: SchemeVariation; token: ThemeToken}[] {
         const result: {variation: SchemeVariation; token: ThemeToken}[] = [];
         const rightTheme = this.getRightTheme();
-        const selectedVariations = this.getRightThemeSelectedVariations();
+        const selectedVariations = this.#getRightThemeSelectedVariations();
 
         // Return tokens only for selected variations, in the order of variations array
-        this.allVariations.forEach(variation => {
+        this.#allVariations.forEach(variation => {
             if (selectedVariations.has(variation)) {
                 const tokens = rightTheme.tokensByVariation.get(variation);
                 const token = tokens?.find(t => t.name === tokenName);
@@ -352,7 +352,7 @@ export class ThemeMergerComponent implements OnInit {
 
     protected generateAndCopyScss(isDefault: boolean): void {
         if (!this.theme1) {
-            this.alertService.error('Please upload at least Theme 1.');
+            this.#alertService.error('Please upload at least Theme 1.');
             return;
         }
 
@@ -360,19 +360,19 @@ export class ThemeMergerComponent implements OnInit {
 
         // Check if at least one mode is enabled
         if (!this.lightModeEnabled && !this.darkModeEnabled) {
-            this.alertService.error('Please enable at least one mode (Light or Dark).');
+            this.#alertService.error('Please enable at least one mode (Light or Dark).');
             return;
         }
 
         // Validate that exactly one variation is selected for each theme
         if (this.theme1.selectedVariations.size !== 1) {
-            this.alertService.error('Please select exactly ONE variation for Theme 1.');
+            this.#alertService.error('Please select exactly ONE variation for Theme 1.');
             return;
         }
 
-        const rightThemeSelectedVariations = this.getRightThemeSelectedVariations();
+        const rightThemeSelectedVariations = this.#getRightThemeSelectedVariations();
         if (rightThemeSelectedVariations.size !== 1) {
-            this.alertService.error(
+            this.#alertService.error(
                 `Please select exactly ONE variation for ${this.theme2 ? 'Theme 2' : 'Theme 1 (right column)'}.`,
             );
             return;
@@ -387,7 +387,7 @@ export class ThemeMergerComponent implements OnInit {
         const theme2Tokens = rightTheme.tokensByVariation.get(theme2Variation);
 
         if (!theme1Tokens || !theme2Tokens) {
-            this.alertService.error('Error retrieving tokens from selected variations.');
+            this.#alertService.error('Error retrieving tokens from selected variations.');
             return;
         }
 
@@ -406,16 +406,16 @@ export class ThemeMergerComponent implements OnInit {
 
         // Copy to clipboard
         try {
-            copyToClipboard(this.document, scss);
-            this.alertService.info('SCSS copied to clipboard!');
+            copyToClipboard(this.#document, scss);
+            this.#alertService.info('SCSS copied to clipboard!');
         } catch (error) {
-            this.alertService.error('Failed to copy to clipboard. Please check browser permissions.');
+            this.#alertService.error('Failed to copy to clipboard. Please check browser permissions.');
         }
     }
 
     protected copyBuilderLink(): void {
         if (!this.primary.trim() && !this.secondary.trim() && !this.tertiary.trim()) {
-            this.alertService.error('Please enter at least a primary, secondary, or tertiary color.');
+            this.#alertService.error('Please enter at least a primary, secondary, or tertiary color.');
             return;
         }
 
@@ -445,10 +445,10 @@ export class ThemeMergerComponent implements OnInit {
         const url = `${baseUrl}?${params.toString()}`;
 
         try {
-            copyToClipboard(this.document, url);
-            this.alertService.info('Theme Builder URL copied to clipboard!');
+            copyToClipboard(this.#document, url);
+            this.#alertService.info('Theme Builder URL copied to clipboard!');
         } catch (error) {
-            this.alertService.error('Failed to copy to clipboard. Please check browser permissions.');
+            this.#alertService.error('Failed to copy to clipboard. Please check browser permissions.');
         }
     }
 }

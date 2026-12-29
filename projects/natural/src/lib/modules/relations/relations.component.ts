@@ -102,24 +102,24 @@ export class NaturalRelationsComponent<
 >
     implements OnInit, OnChanges
 {
-    private readonly destroyRef = inject(DestroyRef);
-    private readonly linkMutationService = inject(NaturalLinkMutationService);
-    private readonly hierarchicSelectorDialog = inject(NaturalHierarchicSelectorDialogService);
+    readonly #destroyRef = inject(DestroyRef);
+    readonly #linkMutationService = inject(NaturalLinkMutationService);
+    readonly #hierarchicSelectorDialog = inject(NaturalHierarchicSelectorDialogService);
     private readonly select = viewChild<NaturalSelectComponent<TService>>(NaturalSelectComponent);
     public readonly itemTemplate = contentChild<TemplateRef<unknown>>(TemplateRef);
 
-    private _service!: TService;
+    #service!: TService;
 
     public get service(): TService {
-        return this._service;
+        return this.#service;
     }
 
     @Input({required: true})
     public set service(service: TService) {
-        this._service = service;
+        this.#service = service;
         this.loading = true;
-        const items$ = this._service.watchAll(this.variablesManager).pipe(
-            takeUntilDestroyed(this.destroyRef),
+        const items$ = this.#service.watchAll(this.#variablesManager).pipe(
+            takeUntilDestroyed(this.#destroyRef),
             tap({
                 next: () => (this.loading = false),
                 complete: () => (this.loading = false),
@@ -195,7 +195,7 @@ export class NaturalRelationsComponent<
     /**
      * Observable variables/options for listing service usage and apollo watchQuery
      */
-    private variablesManager = new NaturalQueryVariablesManager<QueryVariables>();
+    #variablesManager = new NaturalQueryVariablesManager<QueryVariables>();
 
     public readonly removing = new Set<LinkableObject>();
 
@@ -207,7 +207,7 @@ export class NaturalRelationsComponent<
      */
     @Input()
     public set filter(filter: ExtractVall<TService>['filter']) {
-        this.variablesManager.set('relations-filter', {filter: filter});
+        this.#variablesManager.set('relations-filter', {filter: filter});
     }
 
     /**
@@ -218,7 +218,7 @@ export class NaturalRelationsComponent<
      */
     @Input()
     public set sorting(sorting: ExtractVall<TService>['sorting']) {
-        this.variablesManager.set('relations-sorting', {sorting: sorting});
+        this.#variablesManager.set('relations-sorting', {sorting: sorting});
     }
 
     public ngOnChanges(): void {
@@ -245,7 +245,7 @@ export class NaturalRelationsComponent<
     public removeRelation(relation: LinkableObject): void {
         this.removing.add(relation);
 
-        this.linkMutationService
+        this.#linkMutationService
             .unlink(this.main, relation, this.otherName)
             .pipe(finalize(() => this.removing.delete(relation)))
             .subscribe(() => this.dataSource?.remove(relation));
@@ -259,7 +259,7 @@ export class NaturalRelationsComponent<
     public addRelations(relations: (LinkableObject | ExtractTallOne<TService> | string | null)[]): void {
         const observables = relations
             .filter((relation): relation is LinkableObject => !!relation && typeof relation === 'object')
-            .map(relation => this.linkMutationService.link(this.main, relation, this.otherName));
+            .map(relation => this.#linkMutationService.link(this.main, relation, this.otherName));
 
         forkJoin(observables).subscribe(() => {
             this.selectionChange.emit();
@@ -279,7 +279,7 @@ export class NaturalRelationsComponent<
             };
         }
 
-        this.variablesManager.set('pagination', {pagination: pagination ? pagination : this.defaultPagination});
+        this.#variablesManager.set('pagination', {pagination: pagination ? pagination : this.defaultPagination});
     }
 
     public getDisplayFn(): (item: ExtractTallOne<TService> | null) => string {
@@ -292,7 +292,7 @@ export class NaturalRelationsComponent<
     }
 
     public openNaturalHierarchicSelector(): void {
-        const selectAtKey = this.getSelectKey();
+        const selectAtKey = this.#getSelectKey();
 
         const hierarchicSelectorConfig = this.hierarchicSelectorConfig();
         if (!selectAtKey || !hierarchicSelectorConfig) {
@@ -308,7 +308,7 @@ export class NaturalRelationsComponent<
             multiple: true,
         };
 
-        this.hierarchicSelectorDialog
+        this.#hierarchicSelectorDialog
             .open(hierarchicConfig)
             .afterClosed()
             .subscribe(result => {
@@ -321,7 +321,7 @@ export class NaturalRelationsComponent<
             });
     }
 
-    private getSelectKey(): string | undefined {
+    #getSelectKey(): string | undefined {
         const hierarchicSelectorConfig = this.hierarchicSelectorConfig();
         if (!hierarchicSelectorConfig) {
             return;

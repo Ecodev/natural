@@ -44,10 +44,10 @@ export const NaturalLoggerConfigExtra = new InjectionToken<NaturalLoggerExtra>(
  */
 @Service()
 export class NaturalErrorHandler extends ErrorHandler {
-    private readonly http = inject(HttpClient);
-    private readonly document = inject(DOCUMENT);
-    private readonly url = inject(NaturalLoggerConfigUrl, {optional: true});
-    private readonly loggerExtra = inject(NaturalLoggerConfigExtra, {optional: true});
+    readonly #http = inject(HttpClient);
+    readonly #document = inject(DOCUMENT);
+    readonly #url = inject(NaturalLoggerConfigUrl, {optional: true});
+    readonly #loggerExtra = inject(NaturalLoggerConfigExtra, {optional: true});
 
     public constructor() {
         super();
@@ -57,11 +57,11 @@ export class NaturalErrorHandler extends ErrorHandler {
         console.error(error);
 
         const params: NaturalLoggerType = {
-            message: this.toMessage(error),
-            href: this.document.defaultView?.window.location.href,
-            host: this.document.defaultView?.window.location.hostname,
-            path: this.document.defaultView?.window.location.pathname,
-            agent: this.document.defaultView?.window.navigator.userAgent,
+            message: this.#toMessage(error),
+            href: this.#document.defaultView?.window.location.href,
+            host: this.#document.defaultView?.window.location.hostname,
+            path: this.#document.defaultView?.window.location.pathname,
+            agent: this.#document.defaultView?.window.navigator.userAgent,
             level: 'error',
         };
 
@@ -81,22 +81,22 @@ export class NaturalErrorHandler extends ErrorHandler {
             params.url = error.url;
         }
 
-        if (this.loggerExtra) {
-            this.loggerExtra
+        if (this.#loggerExtra) {
+            this.#loggerExtra
                 .getExtras(error)
                 .pipe(
-                    catchError(e => of({getExtrasErrorMessage: this.toMessage(e)})),
+                    catchError(e => of({getExtrasErrorMessage: this.#toMessage(e)})),
                     first(),
                 )
                 .subscribe(result => {
-                    this.postLog(Object.assign(params, result));
+                    this.#postLog(Object.assign(params, result));
                 });
         } else {
-            this.postLog(params);
+            this.#postLog(params);
         }
     }
 
-    private toMessage(error: any): string {
+    #toMessage(error: any): string {
         if (error && typeof error === 'object' && 'message' in error) {
             return '' + error.message;
         } else {
@@ -107,10 +107,10 @@ export class NaturalErrorHandler extends ErrorHandler {
     /**
      * Send parameters to remote log
      */
-    private postLog(params: NaturalLoggerType): void {
-        if (this.url) {
-            this.http
-                .post(this.url, params, {headers: new HttpHeaders().set('content-type', 'application/json')})
+    #postLog(params: NaturalLoggerType): void {
+        if (this.#url) {
+            this.#http
+                .post(this.#url, params, {headers: new HttpHeaders().set('content-type', 'application/json')})
                 .pipe(catchError(() => EMPTY))
                 .subscribe();
         }

@@ -39,7 +39,7 @@ export type ColorDialogData = {
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class ColorDialogComponent {
-    private dialogRef = inject<MatDialogRef<ColorDialogComponent, ColorDialogData>>(MatDialogRef);
+    #dialogRef = inject<MatDialogRef<ColorDialogComponent, ColorDialogData>>(MatDialogRef);
 
     public readonly colors: string[][] = [
         [
@@ -199,11 +199,11 @@ export class ColorDialogComponent {
     }
 
     public maybeConfirm(): void {
-        ifValid(this.form).subscribe(() => this.confirm());
+        ifValid(this.form).subscribe(() => this.#confirm());
     }
 
-    private confirm(): void {
-        this.dialogRef.close(this.form.getRawValue());
+    #confirm(): void {
+        this.#dialogRef.close(this.form.getRawValue());
     }
 
     public selectColor(color: string): void {

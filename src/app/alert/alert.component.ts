@@ -9,19 +9,19 @@ import {NaturalAlertService} from '@ecodev/natural';
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class AlertComponent {
-    private readonly alertService = inject(NaturalAlertService);
+    readonly #alertService = inject(NaturalAlertService);
 
     public confirm(): void {
-        this.alertService
+        this.#alertService
             .confirm('Confirm example', 'Are you sure ?', 'Do it !')
             .subscribe(result => console.log('confirmation result:', result));
     }
 
     public error(): void {
-        this.alertService.error('Something bad happened');
+        this.#alertService.error('Something bad happened');
     }
 
     public info(): void {
-        this.alertService.info('Useful information');
+        this.#alertService.info('Useful information');
     }
 }

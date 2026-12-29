@@ -39,8 +39,8 @@ import {TypeAccountSelectorComponent} from '../../../projects/natural/src/lib/mo
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class SearchComponent implements OnInit {
-    private readonly router = inject(Router);
-    private readonly route = inject(ActivatedRoute);
+    readonly #router = inject(Router);
+    readonly #route = inject(ActivatedRoute);
     public readonly itemService = inject(ItemService);
     public readonly errorService = inject(ErrorService);
 
@@ -370,7 +370,7 @@ export class SearchComponent implements OnInit {
     ];
 
     public ngOnInit(): void {
-        const params = this.route.snapshot.params.search;
+        const params = this.#route.snapshot.params.search;
         if (params) {
             this.selections = fromUrl(params);
         }
@@ -380,8 +380,8 @@ export class SearchComponent implements OnInit {
         this.graphqlSelections = toGraphQLDoctrineFilter(this.facets, selections);
 
         const params = {search: toUrl(selections)};
-        this.router.navigate(['.'], {
-            relativeTo: this.route,
+        this.#router.navigate(['.'], {
+            relativeTo: this.#route,
             queryParams: params,
         });
     }

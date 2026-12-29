@@ -45,9 +45,9 @@ import {commonImageMimeTypes} from '../utils';
     },
 })
 export class NaturalFileComponent implements OnInit, OnChanges {
-    private readonly naturalFileService = inject(NaturalFileService);
-    private readonly alertService = inject(NaturalAlertService);
-    private readonly document = inject(DOCUMENT);
+    readonly #naturalFileService = inject(NaturalFileService);
+    readonly #alertService = inject(NaturalAlertService);
+    readonly #document = inject(DOCUMENT);
 
     public readonly height = input(250);
     public readonly iconHeight = computed(() => Math.min(this.height() * 0.66, 120));
@@ -100,23 +100,23 @@ export class NaturalFileComponent implements OnInit, OnChanges {
 
     public ngOnChanges(changes: SimpleChanges<this>): void {
         if (changes.model && changes.model.previousValue !== changes.model.currentValue) {
-            this.updateImage();
+            this.#updateImage();
         }
     }
 
     public ngOnInit(): void {
-        this.updateImage();
+        this.#updateImage();
     }
 
     public upload(file: File): void {
         this.model = {file: file};
-        this.updateImage();
+        this.#updateImage();
 
         const formCtrl = this.formCtrl();
         formCtrl?.setErrors({...formCtrl.errors, naturalFileUploading: true});
 
         const observable =
-            this.uploader()?.(file).pipe(tap(() => this.alertService.info($localize`Mis à jour`))) ?? of(this.model);
+            this.uploader()?.(file).pipe(tap(() => this.#alertService.info($localize`Mis à jour`))) ?? of(this.model);
 
         observable.pipe(finalize(() => this.formCtrl()?.updateValueAndValidity())).subscribe(result => {
             this.model = result;
@@ -126,7 +126,7 @@ export class NaturalFileComponent implements OnInit, OnChanges {
             }
 
             this.modelChange.emit(this.model);
-            this.updateImage();
+            this.#updateImage();
         });
     }
 
@@ -135,10 +135,10 @@ export class NaturalFileComponent implements OnInit, OnChanges {
             return null;
         }
 
-        return this.naturalFileService.getDownloadLink(this.model);
+        return this.#naturalFileService.getDownloadLink(this.model);
     }
 
-    private updateImage(): void {
+    #updateImage(): void {
         this.imagePreview = '';
         this.filePreview = null;
         if (!this.model) {
@@ -147,7 +147,7 @@ export class NaturalFileComponent implements OnInit, OnChanges {
 
         if (this.model.file?.type.startsWith('image/')) {
             // Model from upload (before saving)
-            this.getBase64(this.model.file).subscribe(result => {
+            this.#getBase64(this.model.file).subscribe(result => {
                 if (this.model?.file?.type) {
                     const content = 'url(data:' + this.model?.file?.type + ';base64,' + result + ')';
                     this.imagePreview = content;
@@ -157,7 +157,7 @@ export class NaturalFileComponent implements OnInit, OnChanges {
             this.filePreview = this.model.file.type.split('/')[1];
         } else if (this.model.__typename === 'Image' && this.model.id) {
             // Model image with id, use specific API to render image by size
-            const window = this.document.defaultView;
+            const window = this.#document.defaultView;
             if (!window) {
                 throw new Error('Could not show image preview because `window` is undefined');
             }
@@ -176,7 +176,7 @@ export class NaturalFileComponent implements OnInit, OnChanges {
         }
     }
 
-    private getBase64(file: File | null): Observable<string> {
+    #getBase64(file: File | null): Observable<string> {
         if (!file) {
             return of('');
         }

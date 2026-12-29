@@ -42,14 +42,14 @@ export class NaturalSwissParsingDateAdapter extends NativeDateAdapter {
                 const month = +m.groups.month;
                 const day = +m.groups.day;
 
-                return this.createDateOrInvalid(year, month, day);
+                return this.#createDateOrInvalid(year, month, day);
             }
         }
 
         return this.invalid();
     }
 
-    private createDateOrInvalid(year: number, month: number, date: number): Date {
+    #createDateOrInvalid(year: number, month: number, date: number): Date {
         // Assume year 2000 if only two digits
         if (year < 100) {
             year += 2000;

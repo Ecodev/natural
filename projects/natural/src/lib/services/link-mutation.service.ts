@@ -66,12 +66,12 @@ type Mutation = {
 
 @Service()
 export class NaturalLinkMutationService {
-    private readonly apollo = inject(Apollo);
+    readonly #apollo = inject(Apollo);
 
     /**
      * Receives the list of available mutations
      */
-    private allMutations?: Mutation[];
+    #allMutations?: Mutation[];
 
     /**
      * Link two objects together
@@ -85,8 +85,8 @@ export class NaturalLinkMutationService {
         // clone prevents to affect the original reference
         const clonedVariables = clone(variables);
 
-        return this.getMutation('link', obj1, obj2, otherName, clonedVariables).pipe(
-            switchMap(mutation => this.execute(mutation)),
+        return this.#getMutation('link', obj1, obj2, otherName, clonedVariables).pipe(
+            switchMap(mutation => this.#execute(mutation)),
         );
     }
 
@@ -110,15 +110,15 @@ export class NaturalLinkMutationService {
         obj2: LinkableObject,
         otherName: string | null = null,
     ): Observable<ApolloLink.Result<{id: string}>> {
-        return this.getMutation('unlink', obj1, obj2, otherName).pipe(switchMap(mutation => this.execute(mutation)));
+        return this.#getMutation('unlink', obj1, obj2, otherName).pipe(switchMap(mutation => this.#execute(mutation)));
     }
 
     /**
      * Return the list of all available mutation names
      */
-    private getAllMutationNames(): Observable<Mutation[]> {
-        if (this.allMutations) {
-            return of(this.allMutations);
+    #getAllMutationNames(): Observable<Mutation[]> {
+        if (this.#allMutations) {
+            return of(this.#allMutations);
         }
 
         const mapArg = (arg: IntrospectedArg): MutationArg => {
@@ -128,7 +128,7 @@ export class NaturalLinkMutationService {
             };
         };
 
-        return this.apollo
+        return this.#apollo
             .query<IntrospectedMutations>({
                 query: queriesQuery,
                 fetchPolicy: 'cache-first',
@@ -136,7 +136,7 @@ export class NaturalLinkMutationService {
             .pipe(
                 map(({data}) => {
                     if (data?.__type?.fields) {
-                        this.allMutations = data.__type.fields
+                        this.#allMutations = data.__type.fields
                             .filter(v => /^(link|unlink)/.exec(v.name))
                             .map(v => {
                                 return {
@@ -146,10 +146,10 @@ export class NaturalLinkMutationService {
                                 };
                             });
                     } else {
-                        this.allMutations = [];
+                        this.#allMutations = [];
                     }
 
-                    return this.allMutations;
+                    return this.#allMutations;
                 }),
             );
     }
@@ -157,7 +157,7 @@ export class NaturalLinkMutationService {
     /**
      * Generate mutation using patterns and replacing variables
      */
-    private getMutation(
+    #getMutation(
         action: string,
         obj1: LinkableObject,
         obj2: LinkableObject,
@@ -168,14 +168,14 @@ export class NaturalLinkMutationService {
         const mutationName = action + obj1.__typename + (otherName || obj2.__typename);
         const reversedMutationName = action + obj2.__typename + (otherName || obj1.__typename);
 
-        return this.getAllMutationNames().pipe(
+        return this.#getAllMutationNames().pipe(
             map(allMutationNames => {
                 const mutation =
                     allMutationNames.find(mut => mut.name === mutationName) ||
                     allMutationNames.find(mut => mut.name === reversedMutationName);
 
                 if (mutation) {
-                    return this.buildTemplate(mutation, obj1, obj2, variables);
+                    return this.#buildTemplate(mutation, obj1, obj2, variables);
                 }
 
                 throw TypeError('API does not allow to ' + action + ' ' + obj1.__typename + ' and ' + obj2.__typename);
@@ -186,8 +186,8 @@ export class NaturalLinkMutationService {
     /**
      * Execute mutation
      */
-    private execute(mutation: string): Observable<ApolloLink.Result<{id: string}>> {
-        return this.apollo.mutate<{id: string}>({
+    #execute(mutation: string): Observable<ApolloLink.Result<{id: string}>> {
+        return this.#apollo.mutate<{id: string}>({
             mutation: gql(mutation),
             refetchQueries: 'active',
         });
@@ -196,12 +196,7 @@ export class NaturalLinkMutationService {
     /**
      * Build the actual mutation string
      */
-    private buildTemplate(
-        mutation: Mutation,
-        obj1: LinkableObject,
-        obj2: LinkableObject,
-        variables: Literal = {},
-    ): string {
+    #buildTemplate(mutation: Mutation, obj1: LinkableObject, obj2: LinkableObject, variables: Literal = {}): string {
         let name1;
         let name2;
         if (obj1.__typename === mutation.arg1.type) {

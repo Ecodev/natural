@@ -31,10 +31,10 @@ function modelToUi(modelValue: number | null): number | string {
         'input[type=number][percentageInput][formControl], input[type=number][percentageInput][formControlName]',
 })
 export class NaturalPercentageInputDirective implements OnInit {
-    private readonly ngControl = inject(NgControl, {self: true});
+    readonly #ngControl = inject(NgControl, {self: true});
 
     public ngOnInit(): void {
-        const valueAccessor = this.ngControl.valueAccessor;
+        const valueAccessor = this.#ngControl.valueAccessor;
         if (!valueAccessor || !(valueAccessor instanceof NumberValueAccessor)) {
             throw new Error('No number value accessor found for NaturalPercentageInputDirective');
         }
@@ -55,9 +55,9 @@ export class NaturalPercentageInputDirective implements OnInit {
 
         // Override the native value accessor `onChange` that is already registered (because registerOnChange
         // may have been called before this directive initialized)
-        valueAccessor.onChange = (uiValue: number) => this.ngControl.control?.setValue(uiToModel(uiValue));
+        valueAccessor.onChange = (uiValue: number) => this.#ngControl.control?.setValue(uiToModel(uiValue));
 
         // Re-set the same value so our transformations are called immediatelly after our initialization
-        valueAccessor.writeValue(this.ngControl.control ? this.ngControl.control.value : undefined);
+        valueAccessor.writeValue(this.#ngControl.control ? this.#ngControl.control.value : undefined);
     }
 }

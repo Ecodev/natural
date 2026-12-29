@@ -20,24 +20,24 @@ export type NaturalStorage = Pick<Storage, 'length' | 'clear' | 'getItem' | 'key
  */
 @Service()
 export class NaturalMemoryStorage implements NaturalStorage {
-    private readonly data = new Map<string, string>();
+    readonly #data = new Map<string, string>();
 
     public get length(): number {
-        return this.data.size;
+        return this.#data.size;
     }
 
     public clear(): void {
-        this.data.clear();
+        this.#data.clear();
     }
 
     public getItem(key: string): string | null {
-        const value = this.data.get(key);
+        const value = this.#data.get(key);
         return value === undefined ? null : value;
     }
 
     public key(index: number): string | null {
         let i = 0;
-        for (const key of this.data.keys()) {
+        for (const key of this.#data.keys()) {
             if (i++ === index) {
                 return key;
             }
@@ -47,11 +47,11 @@ export class NaturalMemoryStorage implements NaturalStorage {
     }
 
     public removeItem(key: string): void {
-        this.data.delete(key);
+        this.#data.delete(key);
     }
 
     public setItem(key: string, value: string): void {
-        this.data.set(key, value);
+        this.#data.set(key, value);
     }
 }
 

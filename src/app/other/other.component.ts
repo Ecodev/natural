@@ -81,7 +81,7 @@ function hoursFrom(now: Date, hours: number): Date {
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class OtherComponent implements OnInit {
-    private readonly httpClient = inject(HttpClient);
+    readonly #httpClient = inject(HttpClient);
 
     protected readonly now = new Date();
     protected readonly timeAgoDates = [
@@ -310,7 +310,7 @@ export class OtherComponent implements OnInit {
     }
 
     public error2(): void {
-        this.httpClient.get('https://doesnotexist.youpi').subscribe();
+        this.#httpClient.get('https://doesnotexist.youpi').subscribe();
     }
 
     public error3(): void {

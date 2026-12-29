@@ -48,7 +48,7 @@ export class ImagePlugin {
         });
     }
 
-    private findPlaceholder(state: EditorState, id: Record<string, never>): number | null {
+    #findPlaceholder(state: EditorState, id: Record<string, never>): number | null {
         const decorators = this.plugin.getState(state);
         const found = decorators?.find(undefined, undefined, spec => spec.id === id);
         return found?.length ? found[0].from : null;
@@ -69,7 +69,7 @@ export class ImagePlugin {
 
         uploader(file).subscribe({
             next: url => {
-                const pos = this.findPlaceholder(view.state, id);
+                const pos = this.#findPlaceholder(view.state, id);
                 // If the content around the placeholder has been deleted, drop
                 // the image
                 if (pos === null) {

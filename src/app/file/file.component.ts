@@ -63,8 +63,8 @@ function selectionToJson(selection: FileSelection): JsonFileSelection {
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class FileComponent {
-    private readonly uploadService = inject(NaturalFileService);
-    private readonly fileService = inject(FileService);
+    readonly #uploadService = inject(NaturalFileService);
+    readonly #fileService = inject(FileService);
 
     public height = 250;
     public disabled = false;
@@ -74,7 +74,7 @@ export class FileComponent {
     public fileOverSelectableJpg: boolean | null = null;
     public fileOverMaxSize: boolean | null = null;
     public fileOverService: boolean | null = null;
-    private subscription: Subscription | null = null;
+    #subscription: Subscription | null = null;
 
     public model: FileModel | null = null;
 
@@ -87,19 +87,19 @@ export class FileComponent {
     }
 
     public subscribe(): void {
-        if (this.subscription) {
+        if (this.#subscription) {
             return;
         }
 
-        this.subscription = this.uploadService.filesChanged.subscribe(selection =>
+        this.#subscription = this.#uploadService.filesChanged.subscribe(selection =>
             console.log('service filesChanged', selectionToJson(selection)),
         );
     }
 
     public unsubscribe(): void {
-        if (this.subscription) {
-            this.subscription.unsubscribe();
-            this.subscription = null;
+        if (this.#subscription) {
+            this.#subscription.unsubscribe();
+            this.#subscription = null;
         }
     }
 
@@ -138,7 +138,7 @@ export class FileComponent {
     }
 
     public uploadAndLink(file: File): Observable<any> {
-        return this.fileService
+        return this.#fileService
             .create({file: file})
             .pipe(
                 tap(uploadedFile => console.log('pretend to do something more with the uploaded file', uploadedFile)),

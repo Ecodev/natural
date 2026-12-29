@@ -74,7 +74,7 @@ export class TypeHierarchicSelectorComponent extends AbstractAssociationSelectCo
 
                 selection[this.configuration.key] = v.items;
 
-                return this.noEmptySelection(selection);
+                return this.#noEmptySelection(selection);
             }),
         );
     }
@@ -93,7 +93,7 @@ export class TypeHierarchicSelectorComponent extends AbstractAssociationSelectCo
     }
 
     public selectionChange(selection: OrganizedModelSelection): void {
-        this.valueCtrl.setValue(this.noEmptySelection(selection));
+        this.valueCtrl.setValue(this.#noEmptySelection(selection));
         this.valueCtrl.markAsDirty();
     }
 
@@ -101,7 +101,7 @@ export class TypeHierarchicSelectorComponent extends AbstractAssociationSelectCo
      * We need to keep `null` in our valueCtrl so the required validator works properly, so
      * filter here
      */
-    private noEmptySelection(selection: OrganizedModelSelection): OrganizedModelSelection | null {
+    #noEmptySelection(selection: OrganizedModelSelection): OrganizedModelSelection | null {
         return selection[this.configuration.key].length ? selection : null;
     }
 }

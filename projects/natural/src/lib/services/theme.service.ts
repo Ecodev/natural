@@ -57,14 +57,14 @@ export const colorSchemeOptions = [
  */
 @Service()
 export class NaturalThemeService {
-    private readonly allThemes = inject(NATURAL_THEMES_CONFIG);
-    private readonly storage = inject(LOCAL_STORAGE);
-    private readonly platformId = inject(PLATFORM_ID);
+    readonly #allThemes = inject(NATURAL_THEMES_CONFIG);
+    readonly #storage = inject(LOCAL_STORAGE);
+    readonly #platformId = inject(PLATFORM_ID);
     protected readonly document = inject(DOCUMENT);
-    private readonly htmlElement = this.document.documentElement;
+    readonly #htmlElement = this.document.documentElement;
 
-    private readonly isDarkSystem = toSignal(
-        isPlatformBrowser(this.platformId)
+    readonly #isDarkSystem = toSignal(
+        isPlatformBrowser(this.#platformId)
             ? fromEvent<MediaQueryListEvent>(
                   this.document.defaultView!.matchMedia('(prefers-color-scheme: dark)'),
                   'change',
@@ -76,59 +76,59 @@ export class NaturalThemeService {
         {initialValue: false},
     );
 
-    private readonly isDark = computed(() => {
+    readonly #isDark = computed(() => {
         return (
-            this.colorScheme() === ColorScheme.Dark || (this.colorScheme() === ColorScheme.Auto && this.isDarkSystem())
+            this.colorScheme() === ColorScheme.Dark || (this.colorScheme() === ColorScheme.Auto && this.#isDarkSystem())
         );
     });
 
-    private readonly _theme = signal<string>(this.allThemes[0]);
+    readonly #theme = signal<string>(this.#allThemes[0]);
 
     /**
      * Currently selected theme. Use `setTheme()` to select a different theme.
      */
-    public readonly theme = this._theme.asReadonly();
+    public readonly theme = this.#theme.asReadonly();
 
-    private readonly _colorScheme = signal<ColorScheme>(ColorScheme.Auto);
+    readonly #colorScheme = signal<ColorScheme>(ColorScheme.Auto);
 
     /**
      * Currently selected color scheme. Use `setColorScheme()` to select a different scheme.
      */
-    public readonly colorScheme = this._colorScheme.asReadonly();
+    public readonly colorScheme = this.#colorScheme.asReadonly();
 
     public constructor() {
         effect(() => {
-            this.htmlElement.setAttribute('data-is-dark', this.isDark() ? 'true' : 'false');
+            this.#htmlElement.setAttribute('data-is-dark', this.#isDark() ? 'true' : 'false');
         });
 
-        const storedScheme = this.storage.getItem('color-scheme') as ColorScheme | null;
+        const storedScheme = this.#storage.getItem('color-scheme') as ColorScheme | null;
         const isValidScheme = storedScheme && Object.values(ColorScheme).includes(storedScheme);
-        this._colorScheme.set(isValidScheme ? storedScheme : ColorScheme.Auto);
+        this.#colorScheme.set(isValidScheme ? storedScheme : ColorScheme.Auto);
     }
 
     /**
      * Set theme in memory and dom
      */
     public setTheme(theme: string): void {
-        if (!this.allThemes.includes(theme)) {
+        if (!this.#allThemes.includes(theme)) {
             throw new Error(
-                `Expecting one of the configured themes: ${this.allThemes.map(t => `'${t}'`).join(', ')}. But got invalid: '${theme}'`,
+                `Expecting one of the configured themes: ${this.#allThemes.map(t => `'${t}'`).join(', ')}. But got invalid: '${theme}'`,
             );
         }
 
-        this._theme.set(theme);
-        this.htmlElement.setAttribute('data-theme', theme);
+        this.#theme.set(theme);
+        this.#htmlElement.setAttribute('data-theme', theme);
     }
 
     /**
      * Set dark/light/auto
      */
     public setColorScheme(scheme: ColorScheme, persistInStorage = true): void {
-        this._colorScheme.set(scheme); // memory
-        this.htmlElement.setAttribute('data-color-scheme', scheme); // dom
+        this.#colorScheme.set(scheme); // memory
+        this.#htmlElement.setAttribute('data-color-scheme', scheme); // dom
 
         if (persistInStorage) {
-            this.storage.setItem('color-scheme', this.colorScheme()); // storage
+            this.#storage.setItem('color-scheme', this.colorScheme()); // storage
         }
     }
 }

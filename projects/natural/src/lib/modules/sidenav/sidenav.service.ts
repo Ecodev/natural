@@ -25,68 +25,68 @@ function assert(value: unknown): asserts value {
  */
 @Service()
 export class NaturalSidenavService {
-    private readonly destroyRef = inject(DestroyRef);
-    private readonly breakpointObserver = inject(BreakpointObserver);
-    private readonly router = inject(Router);
-    private readonly sessionStorage = inject(SESSION_STORAGE);
-    private readonly naturalSidenavStackService = inject(NaturalSidenavStackService);
+    readonly #destroyRef = inject(DestroyRef);
+    readonly #breakpointObserver = inject(BreakpointObserver);
+    readonly #router = inject(Router);
+    readonly #sessionStorage = inject(SESSION_STORAGE);
+    readonly #naturalSidenavStackService = inject(NaturalSidenavStackService);
 
     /**
      * Navigation modes
      * First is for desktop view
      * Second is for mobile view
      */
-    private modes: MatDrawerMode[] = ['side', 'push'];
+    #modes: MatDrawerMode[] = ['side', 'push'];
 
     /**
      * Activated mode
      * Default to desktop view
      */
-    private mode: MatDrawerMode = this.modes[0];
+    #mode: MatDrawerMode = this.#modes[0];
 
     /**
      * Whether nav is opened or not
      */
-    private opened = true;
+    #opened = true;
 
     /**
      * Stores the opened status during mobile view, to restore if we come back to desktop view
      */
-    private tmpOpened: boolean = this.opened;
+    #tmpOpened: boolean = this.#opened;
 
     /**
      * Whether nav is minimized or not
      */
-    private minimized = false;
+    #minimized = false;
 
     /**
      * LocalStorage key that stores the minimized status
      */
-    private readonly minimizedStorageKey = 'menu-minimized';
+    readonly #minimizedStorageKey = 'menu-minimized';
 
     /**
      * LocalStorage key that stores the opened status
      */
-    private readonly openedStorageKey = 'menu-opened';
+    readonly #openedStorageKey = 'menu-opened';
 
-    private minimizedStorageKeyWithName: string | null = null;
-    private openedStorageKeyWithName: string | null = null;
-    private _isMobileView = false;
+    #minimizedStorageKeyWithName: string | null = null;
+    #openedStorageKeyWithName: string | null = null;
+    #isMobileView = false;
 
     public get activeMode(): MatDrawerMode {
-        return this.mode;
+        return this.#mode;
     }
 
     public get isOpened(): boolean {
-        return this.opened;
+        return this.#opened;
     }
 
     public get isMinimized(): boolean {
-        return this.minimized;
+        return this.#minimized;
     }
 
     public destroy(component: NaturalSidenavContainerComponent): void {
-        this.naturalSidenavStackService.unregister(component);
+        this.#naturalSidenavStackService.unregister(component);
     }
 
     public init(component: NaturalSidenavContainerComponent): void {
@@ -95,47 +95,47 @@ export class NaturalSidenavService {
             throw new Error('No sidenav name provided, use <natural-sidenav-container name="menu">');
         }
 
-        this.naturalSidenavStackService.register(component);
+        this.#naturalSidenavStackService.register(component);
 
-        this.minimizedStorageKeyWithName = name + '-' + this.minimizedStorageKey;
-        this.openedStorageKeyWithName = name + '-' + this.openedStorageKey;
+        this.#minimizedStorageKeyWithName = name + '-' + this.#minimizedStorageKey;
+        this.#openedStorageKeyWithName = name + '-' + this.#openedStorageKey;
 
         // Init from LocalStorage
-        this.minimized = this.getMinimizedStatus();
-        this.opened = this.getMenuOpenedStatus();
-        this.tmpOpened = this.opened;
+        this.#minimized = this.getMinimizedStatus();
+        this.#opened = this.getMenuOpenedStatus();
+        this.#tmpOpened = this.#opened;
 
         let oldIsBig: boolean | null = null;
 
-        this.breakpointObserver
+        this.#breakpointObserver
             .observe([Breakpoints.XSmall, Breakpoints.Small])
-            .pipe(takeUntilDestroyed(this.destroyRef))
+            .pipe(takeUntilDestroyed(this.#destroyRef))
             .subscribe(r => {
-                this._isMobileView = r.matches;
-                const isBig = !this._isMobileView;
-                this.mode = isBig ? this.modes[0] : this.modes[1];
+                this.#isMobileView = r.matches;
+                const isBig = !this.#isMobileView;
+                this.#mode = isBig ? this.#modes[0] : this.#modes[1];
 
                 if (oldIsBig === null || isBig !== oldIsBig) {
                     oldIsBig = isBig;
 
                     // If decrease window size, save status of menu before closing it
                     if (!isBig) {
-                        this.tmpOpened = this.opened;
-                        this.opened = false;
+                        this.#tmpOpened = this.#opened;
+                        this.#opened = false;
                     }
 
                     // If increase window size, and sidebar was open before, re-open it.
-                    if (isBig && this.tmpOpened) {
-                        this.opened = true;
-                        this.minimized = this.getMinimizedStatus();
+                    if (isBig && this.#tmpOpened) {
+                        this.#opened = true;
+                        this.#minimized = this.getMinimizedStatus();
                     }
                 }
             });
 
         if (component.mobileAutoClose()) {
-            this.router.events
+            this.#router.events
                 .pipe(
-                    takeUntilDestroyed(this.destroyRef),
+                    takeUntilDestroyed(this.#destroyRef),
                     filter(e => e instanceof NavigationEnd),
                 )
                 .subscribe(() => {
@@ -145,14 +145,14 @@ export class NaturalSidenavService {
     }
 
     public isMobileView(): boolean {
-        return this._isMobileView;
+        return this.#isMobileView;
     }
 
     /**
      * Close nav on mobile view after a click
      */
     public navItemClicked(): void {
-        if (this._isMobileView) {
+        if (this.#isMobileView) {
             this.close();
         }
     }
@@ -161,9 +161,9 @@ export class NaturalSidenavService {
      * Change minimized status and stores the new value
      */
     public setMinimized(value: boolean): void {
-        this.minimized = value;
-        assert(this.minimizedStorageKeyWithName);
-        this.sessionStorage.setItem(this.minimizedStorageKeyWithName, value ? 'true' : 'false');
+        this.#minimized = value;
+        assert(this.#minimizedStorageKeyWithName);
+        this.#sessionStorage.setItem(this.#minimizedStorageKeyWithName, value ? 'true' : 'false');
     }
 
     public minimize(): void {
@@ -175,15 +175,15 @@ export class NaturalSidenavService {
     }
 
     public toggleMinimized(): void {
-        this.setMinimized(!this.minimized);
+        this.setMinimized(!this.#minimized);
     }
 
     /**
      * Get the stored minimized status
      */
     public getMinimizedStatus(): boolean {
-        assert(this.minimizedStorageKeyWithName);
-        const value = this.sessionStorage.getItem(this.minimizedStorageKeyWithName);
+        assert(this.#minimizedStorageKeyWithName);
+        const value = this.#sessionStorage.getItem(this.#minimizedStorageKeyWithName);
 
         return value === null ? false : value === 'true';
     }
@@ -193,11 +193,11 @@ export class NaturalSidenavService {
      * Default on an opened status if nothing is stored
      */
     public getMenuOpenedStatus(): boolean {
-        assert(this.openedStorageKeyWithName);
-        const value = this.sessionStorage.getItem(this.openedStorageKeyWithName);
+        assert(this.#openedStorageKeyWithName);
+        const value = this.#sessionStorage.getItem(this.#openedStorageKeyWithName);
 
         if (value === null) {
-            return !this._isMobileView;
+            return !this.#isMobileView;
         } else {
             return value === 'true';
         }
@@ -208,7 +208,7 @@ export class NaturalSidenavService {
      * Stores the status in local storage
      */
     public toggle(): void {
-        this.setOpened(!this.opened);
+        this.setOpened(!this.#opened);
     }
 
     public close(): void {
@@ -220,13 +220,13 @@ export class NaturalSidenavService {
     }
 
     public setOpened(value: boolean): void {
-        this.opened = value;
+        this.#opened = value;
 
-        if (this.opened && this._isMobileView) {
-            this.minimized = false;
-        } else if (!this._isMobileView) {
-            assert(this.openedStorageKeyWithName);
-            this.sessionStorage.setItem(this.openedStorageKeyWithName, this.opened ? 'true' : 'false');
+        if (this.#opened && this.#isMobileView) {
+            this.#minimized = false;
+        } else if (!this.#isMobileView) {
+            assert(this.#openedStorageKeyWithName);
+            this.#sessionStorage.setItem(this.#openedStorageKeyWithName, this.#opened ? 'true' : 'false');
         }
     }
 }

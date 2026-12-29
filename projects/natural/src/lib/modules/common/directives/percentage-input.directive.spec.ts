@@ -13,8 +13,8 @@ import {NaturalPercentageInputDirective} from './percentage-input.directive';
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 class TestComponent {
-    private readonly fb = inject(NonNullableFormBuilder);
-    public readonly form = this.fb.group({
+    readonly #fb = inject(NonNullableFormBuilder);
+    public readonly form = this.#fb.group({
         value0: [0.5],
         value1: [0.28],
     });

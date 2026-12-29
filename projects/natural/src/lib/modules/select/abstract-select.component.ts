@@ -65,15 +65,15 @@ export abstract class AbstractSelect<TValue, TInput> implements OnInit, ControlV
      */
     @Input()
     public set required(value: boolean) {
-        this._required = coerceBooleanProperty(value);
-        this.applyRequired();
+        this.#required = coerceBooleanProperty(value);
+        this.#applyRequired();
     }
 
     public get required(): boolean {
-        return !!this._required;
+        return !!this.#required;
     }
 
-    private _required: boolean | undefined;
+    #required: boolean | undefined;
 
     /**
      * Add a suffix button that is a link to given destination
@@ -151,7 +151,7 @@ export abstract class AbstractSelect<TValue, TInput> implements OnInit, ControlV
 
     public ngDoCheck(): void {
         if (this.ngControl) {
-            this.applyRequired();
+            this.#applyRequired();
         }
     }
 
@@ -161,7 +161,7 @@ export abstract class AbstractSelect<TValue, TInput> implements OnInit, ControlV
 
     public ngOnInit(): void {
         const isReactive = this.ngControl instanceof FormControlDirective || this.ngControl instanceof FormControlName;
-        if (isReactive && typeof this._required !== 'undefined') {
+        if (isReactive && typeof this.#required !== 'undefined') {
             console.warn('<natural-select-*> should not be used as ReactiveForm and with the [required] attribute');
         }
     }
@@ -236,12 +236,12 @@ export abstract class AbstractSelect<TValue, TInput> implements OnInit, ControlV
     /**
      * Apply Validators.required on the internal form, based on ngControl or [required] attribute, giving priority to attribute.
      */
-    private applyRequired(): void {
+    #applyRequired(): void {
         // Required status on parent validator
         const outerRequiredStatus = this?.ngControl?.control?.hasValidator(Validators.required);
 
         // Wanted required status, giving priority to template
-        const newRequiredStatus = typeof this._required !== 'undefined' ? this._required : outerRequiredStatus;
+        const newRequiredStatus = typeof this.#required !== 'undefined' ? this.#required : outerRequiredStatus;
 
         // Actual internal validation status
         const currentRequiredStatus = this.internalCtrl.hasValidator(Validators.required);

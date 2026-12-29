@@ -9,7 +9,7 @@ import {
 
 @Service()
 export class NaturalHierarchicSelectorDialogService {
-    private readonly dialog = inject(MatDialog);
+    readonly #dialog = inject(MatDialog);
 
     public open(
         hierarchicConfig: HierarchicDialogConfig,
@@ -21,7 +21,7 @@ export class NaturalHierarchicSelectorDialogService {
             data: hierarchicConfig,
         };
 
-        return this.dialog.open<
+        return this.#dialog.open<
             NaturalHierarchicSelectorDialogComponent,
             HierarchicDialogConfig,
             HierarchicDialogResult

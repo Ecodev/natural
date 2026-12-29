@@ -29,7 +29,7 @@ export type LinkDialogData = {
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class LinkDialogComponent {
-    private dialogRef = inject<MatDialogRef<LinkDialogComponent, LinkDialogData>>(MatDialogRef);
+    #dialogRef = inject<MatDialogRef<LinkDialogComponent, LinkDialogData>>(MatDialogRef);
 
     public readonly hrefControl = new FormControl('', {validators: Validators.required, nonNullable: true});
     public readonly titleControl = new FormControl('', {nonNullable: true});
@@ -45,10 +45,10 @@ export class LinkDialogComponent {
     }
 
     public maybeConfirm(): void {
-        ifValid(this.form).subscribe(() => this.confirm());
+        ifValid(this.form).subscribe(() => this.#confirm());
     }
 
-    private confirm(): void {
-        this.dialogRef.close(this.form.getRawValue());
+    #confirm(): void {
+        this.#dialogRef.close(this.form.getRawValue());
     }
 }

@@ -63,10 +63,10 @@ export abstract class NaturalAbstractModelService<
     /**
      * Store the creation mutations that are pending
      */
-    private readonly creatingCache = new Map<Vcreate['input'] | WithId<Vupdate['input']>, Observable<Tcreate>>();
+    readonly #creatingCache = new Map<Vcreate['input'] | WithId<Vupdate['input']>, Observable<Tcreate>>();
     protected readonly apollo = inject(Apollo);
     protected readonly naturalDebounceService = inject(NaturalDebounceService);
-    private readonly plural: string;
+    readonly #plural: string;
 
     /**
      *
@@ -93,7 +93,7 @@ export abstract class NaturalAbstractModelService<
         private readonly updateName: string | null = null,
         private readonly deleteName: string | null = null,
     ) {
-        this.plural = plural ?? makePlural(this.name);
+        this.#plural = plural ?? makePlural(this.name);
     }
 
     /**
@@ -203,7 +203,7 @@ export abstract class NaturalAbstractModelService<
      * You must subscribe to start getting results (and fetch from network).
      */
     public getOne(id: string): Observable<Tone> {
-        return this.prepareOneQuery(id, {fetchPolicy: 'cache-and-network', nextFetchPolicy: 'cache-only'}).pipe(
+        return this.#prepareOneQuery(id, {fetchPolicy: 'cache-and-network', nextFetchPolicy: 'cache-only'}).pipe(
             takeWhile(result => result.networkStatus !== NetworkStatus.ready, true),
             map(result => (result.data as Literal)[this.name]),
         );
@@ -226,19 +226,19 @@ export abstract class NaturalAbstractModelService<
             nextFetchPolicy: 'cache-only',
         },
     ): Observable<Tone> {
-        return this.prepareOneQuery(id, options).pipe(map(result => (result.data as Literal)[this.name]));
+        return this.#prepareOneQuery(id, options).pipe(map(result => (result.data as Literal)[this.name]));
     }
 
-    private prepareOneQuery(
+    #prepareOneQuery(
         id: string,
         options: WatchQueryOptionsWithoutVariables<unknown, Literal>,
     ): Observable<ObservableQuery.Result<unknown>> {
         this.throwIfObservable(id);
-        this.throwIfNotQuery(this.oneQuery);
+        this.#throwIfNotQuery(this.oneQuery);
 
-        return this.getVariablesForOne(id).pipe(
+        return this.#getVariablesForOne(id).pipe(
             switchMap(variables => {
-                this.throwIfNotQuery(this.oneQuery);
+                this.#throwIfNotQuery(this.oneQuery);
 
                 return this.apollo.watchQuery<unknown, Vone>({
                     ...(options as WatchQueryOptionsWithoutVariables<unknown, Vone>),
@@ -258,12 +258,12 @@ export abstract class NaturalAbstractModelService<
      * No cache is ever used, so it's slow but correct.
      */
     public getAll(queryVariablesManager: NaturalQueryVariablesManager<Vall>): Observable<Tall> {
-        this.throwIfNotQuery(this.allQuery);
+        this.#throwIfNotQuery(this.allQuery);
 
         return this.getPartialVariablesForAll().pipe(
             first(),
             switchMap(partialVariables => {
-                this.throwIfNotQuery(this.allQuery);
+                this.#throwIfNotQuery(this.allQuery);
 
                 // Copy manager to prevent to apply internal variables to external QueryVariablesManager
                 const manager = new NaturalQueryVariablesManager<Vall>(queryVariablesManager);
@@ -294,7 +294,7 @@ export abstract class NaturalAbstractModelService<
         queryVariablesManager: NaturalQueryVariablesManager<Vall>,
         fetchPolicy: WatchQueryFetchPolicy = 'cache-and-network',
     ): Observable<Tall> {
-        this.throwIfNotQuery(this.allQuery);
+        this.#throwIfNotQuery(this.allQuery);
 
         return combineLatest({
             variables: queryVariablesManager.variables.pipe(
@@ -312,7 +312,7 @@ export abstract class NaturalAbstractModelService<
                 const manager = new NaturalQueryVariablesManager<Vall>(queryVariablesManager);
                 manager.merge('partial-variables', result.partialVariables);
 
-                this.throwIfNotQuery(this.allQuery);
+                this.#throwIfNotQuery(this.allQuery);
 
                 return this.apollo
                     .watchQuery({
@@ -339,11 +339,11 @@ export abstract class NaturalAbstractModelService<
      */
     public createOrUpdate(object: Vcreate['input'] | WithId<Vupdate['input']>): Observable<Tcreate | Tupdate> {
         this.throwIfObservable(object);
-        this.throwIfNotQuery(this.createMutation);
-        this.throwIfNotQuery(this.updateMutation);
+        this.#throwIfNotQuery(this.createMutation);
+        this.#throwIfNotQuery(this.updateMutation);
 
         // If creation is pending, listen to creation observable and when ready, fire update
-        const pendingCreation = this.creatingCache.get(object);
+        const pendingCreation = this.#creatingCache.get(object);
         if (pendingCreation) {
             return pendingCreation.pipe(
                 switchMap(created => {
@@ -363,13 +363,13 @@ export abstract class NaturalAbstractModelService<
         // If object was not saving, and has no ID, create it
         const creation = this.create(object).pipe(
             tap(() => {
-                this.creatingCache.delete(object); // remove from cache
+                this.#creatingCache.delete(object); // remove from cache
             }),
         );
 
         // stores creating observable in a cache replayable version of the observable,
         // so several update() can subscribe to the same creation
-        this.creatingCache.set(object, creation.pipe(shareReplay()));
+        this.#creatingCache.set(object, creation.pipe(shareReplay()));
 
         return creation;
     }
@@ -382,7 +382,7 @@ export abstract class NaturalAbstractModelService<
         options: MutateOptionsWithoutVariables<Literal, Literal> = {},
     ): Observable<Tcreate> {
         this.throwIfObservable(object);
-        this.throwIfNotQuery(this.createMutation);
+        this.#throwIfNotQuery(this.createMutation);
 
         const variables = merge(
             {input: this.getInput(object, true)},
@@ -403,7 +403,7 @@ export abstract class NaturalAbstractModelService<
      */
     public update(object: WithId<Vupdate['input']>): Observable<Tupdate> {
         this.throwIfObservable(object);
-        this.throwIfNotQuery(this.updateMutation);
+        this.#throwIfNotQuery(this.updateMutation);
 
         // Keep a single instance of the debounced update function
         const id = object.id;
@@ -419,7 +419,7 @@ export abstract class NaturalAbstractModelService<
         options: MutateOptionsWithoutVariables<Literal, Literal> = {},
     ): Observable<Tupdate> {
         this.throwIfObservable(object);
-        this.throwIfNotQuery(this.updateMutation);
+        this.#throwIfNotQuery(this.updateMutation);
 
         const variables = merge(
             {
@@ -446,7 +446,7 @@ export abstract class NaturalAbstractModelService<
         options: MutateOptionsWithoutVariables<Literal, Literal> = {},
     ): Observable<Tdelete> {
         this.throwIfObservable(objects);
-        this.throwIfNotQuery(this.deleteMutation);
+        this.#throwIfNotQuery(this.deleteMutation);
 
         const ids = objects.map(o => {
             // Cancel pending update
@@ -520,12 +520,12 @@ export abstract class NaturalAbstractModelService<
      * This is used for the unique validator
      */
     public count(queryVariablesManager: NaturalQueryVariablesManager<Vall>): Observable<number> {
-        const queryName = 'Count' + upperCaseFirstLetter(this.plural);
+        const queryName = 'Count' + upperCaseFirstLetter(this.#plural);
         const filterType = upperCaseFirstLetter(this.name) + 'Filter';
 
         const query = gql<{count: {length: number}}, Literal>`
             query ${queryName} ($filter: ${filterType}) {
-            count: ${this.plural} (filter: $filter, pagination: {pageSize: 0, pageIndex: 0}) {
+            count: ${this.#plural} (filter: $filter, pagination: {pageSize: 0, pageIndex: 0}) {
             length
             }
             }`;
@@ -576,7 +576,7 @@ export abstract class NaturalAbstractModelService<
      * This is used to extract only the array of fetched objects out of the entire fetched data
      */
     protected mapAll(): OperatorFunction<ApolloLink.Result<unknown>, Tall> {
-        return map(result => (result as any).data[this.plural]); // See https://github.com/apollographql/apollo-client/issues/5662
+        return map(result => (result as any).data[this.#plural]); // See https://github.com/apollographql/apollo-client/issues/5662
     }
 
     /**
@@ -599,7 +599,7 @@ export abstract class NaturalAbstractModelService<
      * This is used to extract only flag when deleting an object
      */
     protected mapDelete(result: Apollo.MutateResult): Tdelete {
-        const name = this.deleteName ?? 'delete' + upperCaseFirstLetter(this.plural);
+        const name = this.deleteName ?? 'delete' + upperCaseFirstLetter(this.#plural);
         return (result.data as any)[name]; // See https://github.com/apollographql/apollo-client/issues/5662
     }
 
@@ -665,7 +665,7 @@ export abstract class NaturalAbstractModelService<
     /**
      * Merge given ID with additional partial variables if there is any
      */
-    private getVariablesForOne(id: string): Observable<Vone> {
+    #getVariablesForOne(id: string): Observable<Vone> {
         return this.getPartialVariablesForOne().pipe(
             map(partialVariables => merge({id: id} as Vone, partialVariables)),
         );
@@ -674,7 +674,7 @@ export abstract class NaturalAbstractModelService<
     /**
      * Throw exception to prevent executing null queries
      */
-    private throwIfNotQuery(query: DocumentNode | null): asserts query {
+    #throwIfNotQuery(query: DocumentNode | null): asserts query {
         if (!query) {
             throw new Error('GraphQL query for this method was not configured in this service constructor');
         }

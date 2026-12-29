@@ -145,11 +145,11 @@ export class NaturalHierarchicSelectorComponent implements OnInit, OnChanges {
      */
     public ngOnChanges(changes: SimpleChanges<this>): void {
         if (changes.selected && !changes.selected.firstChange) {
-            this.updateInnerSelection(this.selected());
+            this.#updateInnerSelection(this.selected());
         }
 
         if (changes.filters && !changes.filters.firstChange) {
-            this.loadRoot();
+            this.#loadRoot();
         }
     }
 
@@ -165,10 +165,10 @@ export class NaturalHierarchicSelectorComponent implements OnInit, OnChanges {
             variables = {filter: toGraphQLDoctrineFilter(this.searchFacets(), searchSelections)};
         }
 
-        this.loadRoot(variables);
+        this.#loadRoot(variables);
 
         // OrganizedSelection into list usable by template
-        this.updateInnerSelection(this.selected());
+        this.#updateInnerSelection(this.selected());
     }
 
     /**
@@ -176,14 +176,14 @@ export class NaturalHierarchicSelectorComponent implements OnInit, OnChanges {
      */
     public toggleSelection(node: ModelNode): void {
         this.selection.toggle(node);
-        this.updateSelection();
+        this.#updateSelection();
     }
 
     protected selectAll(): void {
         this.hierarchicSelectorService.getAllFetchedNodes().forEach(node => {
             this.selection.select(node);
         });
-        this.updateSelection();
+        this.#updateSelection();
     }
 
     /**
@@ -193,7 +193,7 @@ export class NaturalHierarchicSelectorComponent implements OnInit, OnChanges {
      */
     public unselect(node: ModelNode): void {
         this.selection.deselect(node);
-        this.updateSelection();
+        this.#updateSelection();
     }
 
     protected getDisplayFn(config: NaturalHierarchicConfiguration): (item: any) => string {
@@ -209,7 +209,7 @@ export class NaturalHierarchicSelectorComponent implements OnInit, OnChanges {
         return item => (item ? item.fullName || item.name : '');
     }
 
-    private loadRoot(searchVariables?: QueryVariables): void {
+    #loadRoot(searchVariables?: QueryVariables): void {
         this.loading = true;
         this.hierarchicSelectorService
             .getList(null, this.filters(), searchVariables, this.config())
@@ -227,7 +227,7 @@ export class NaturalHierarchicSelectorComponent implements OnInit, OnChanges {
                 this.dataSource.data = items;
             });
         } else {
-            this.loadRoot();
+            this.#loadRoot();
         }
     }
 
@@ -254,7 +254,7 @@ export class NaturalHierarchicSelectorComponent implements OnInit, OnChanges {
     /**
      * Sync inner selection (tree and mat-chips) according to selected input attribute
      */
-    private updateInnerSelection(selected: OrganizedModelSelection): void {
+    #updateInnerSelection(selected: OrganizedModelSelection): void {
         // Transform an OrganizedModelSelection into a ModelNode list that is used in the selected zone of the component (see template)
         const selectedNodes = this.hierarchicSelectorService.fromOrganizedSelection(selected, this.config());
         this.selection.clear();
@@ -266,7 +266,7 @@ export class NaturalHierarchicSelectorComponent implements OnInit, OnChanges {
     /**
      * Transform the given elements into the organized selection that is emitted to output
      */
-    private updateSelection(): void {
+    #updateSelection(): void {
         const organizedFlatNodesSelection = this.hierarchicSelectorService.toOrganizedSelection(
             this.selection.selected,
             this.config(),

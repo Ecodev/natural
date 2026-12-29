@@ -20,46 +20,46 @@ export type PaginatedData<T> = {
 export class NaturalDataSource<T extends PaginatedData<Literal> = PaginatedData<Literal>> extends DataSource<
     T['items'][0]
 > {
-    private readonly ngUnsubscribe = new Subject<void>();
+    readonly #ngUnsubscribe = new Subject<void>();
 
-    private readonly internalData: BehaviorSubject<T | null>;
+    readonly #internalData: BehaviorSubject<T | null>;
 
     public constructor(value: Observable<T> | T) {
         super();
 
         if (value instanceof Observable) {
-            this.internalData = new BehaviorSubject<T | null>(null);
-            value.pipe(takeUntil(this.ngUnsubscribe)).subscribe(res => (this.data = res));
+            this.#internalData = new BehaviorSubject<T | null>(null);
+            value.pipe(takeUntil(this.#ngUnsubscribe)).subscribe(res => (this.data = res));
         } else {
-            this.internalData = new BehaviorSubject<T | null>(value);
+            this.#internalData = new BehaviorSubject<T | null>(value);
         }
     }
 
     public get internalDataObservable(): Observable<T | null> {
-        return this.internalData;
+        return this.#internalData;
     }
 
     /**
      * Array of data that should be rendered by the table, where each object represents one row.
      */
     public get data(): T | null {
-        return this.internalData.value;
+        return this.#internalData.value;
     }
 
     public set data(data: T | null) {
-        this.internalData.next(data);
+        this.#internalData.next(data);
     }
 
     public connect(): Observable<T['items']> {
-        return this.internalData.pipe(
-            takeUntil(this.ngUnsubscribe),
+        return this.#internalData.pipe(
+            takeUntil(this.#ngUnsubscribe),
             map(data => (data ? data.items : [])),
         );
     }
 
     public disconnect(): void {
-        this.ngUnsubscribe.next(); // unsubscribe everybody
-        this.ngUnsubscribe.complete(); // complete the stream, because we will never emit again
+        this.#ngUnsubscribe.next(); // unsubscribe everybody
+        this.#ngUnsubscribe.complete(); // complete the stream, because we will never emit again
     }
 
     public push(item: T['items'][0]): void {

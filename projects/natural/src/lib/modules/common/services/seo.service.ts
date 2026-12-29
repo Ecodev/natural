@@ -144,14 +144,14 @@ type ResolvedData = {
  */
 @Service()
 export class NaturalSeoService {
-    private readonly router = inject(Router);
-    private readonly titleService = inject(Title);
-    private readonly metaTagService = inject(Meta);
-    private readonly document = inject(DOCUMENT);
-    private locale = inject(LOCALE_ID);
+    readonly #router = inject(Router);
+    readonly #titleService = inject(Title);
+    readonly #metaTagService = inject(Meta);
+    readonly #document = inject(DOCUMENT);
+    #locale = inject(LOCALE_ID);
 
-    private routeData?: Data;
-    private config: NaturalSeoConfigPlain = {
+    #routeData?: Data;
+    #config: NaturalSeoConfigPlain = {
         applicationName: '',
     };
 
@@ -159,23 +159,23 @@ export class NaturalSeoService {
         const configToken = inject(NATURAL_SEO_CONFIG);
 
         combineLatest({
-            config: configToken instanceof Observable ? configToken.pipe(startWith(this.config)) : of(configToken),
-            navigationEnd: this.router.events.pipe(filter(event => event instanceof NavigationEnd)),
+            config: configToken instanceof Observable ? configToken.pipe(startWith(this.#config)) : of(configToken),
+            navigationEnd: this.#router.events.pipe(filter(event => event instanceof NavigationEnd)),
         })
             .pipe(
                 takeUntilDestroyed(),
                 switchMap(({config}) => {
-                    this.config = config;
-                    const root = this.router.routerState.root.snapshot;
-                    this.routeData = this.getRouteData(root);
+                    this.#config = config;
+                    const root = this.#router.routerState.root.snapshot;
+                    this.#routeData = this.#getRouteData(root);
 
-                    const seo: NaturalSeo = this.routeData.seo ?? {title: ''};
-                    const dialogRouteData = this.getDialogRouteData(root);
+                    const seo: NaturalSeo = this.#routeData.seo ?? {title: ''};
+                    const dialogRouteData = this.#getDialogRouteData(root);
                     const dialogSeo: NaturalSeo = dialogRouteData?.seo;
 
-                    const basic = this.toBasic(seo, this.routeData);
+                    const basic = this.#toBasic(seo, this.#routeData);
                     const dialogBasic =
-                        dialogRouteData && dialogSeo ? this.toBasic(dialogSeo, dialogRouteData) : of(null);
+                        dialogRouteData && dialogSeo ? this.#toBasic(dialogSeo, dialogRouteData) : of(null);
 
                     return combineLatest({basic, dialogBasic});
                 }),
@@ -184,7 +184,7 @@ export class NaturalSeoService {
                 if (dialogBasic) {
                     basic = {
                         ...dialogBasic,
-                        title: this.join([dialogBasic.title, basic.title]),
+                        title: this.#join([dialogBasic.title, basic.title]),
                     };
                 }
 
@@ -205,38 +205,38 @@ export class NaturalSeoService {
         // Title
         const parts = [
             seo.title,
-            this.config.extraPart && this.routeData ? this.config.extraPart(this.routeData) : '',
-            this.config.applicationName,
+            this.#config.extraPart && this.#routeData ? this.#config.extraPart(this.#routeData) : '',
+            this.#config.applicationName,
         ];
 
-        const title = this.join(parts);
-        this.titleService.setTitle(title);
+        const title = this.#join(parts);
+        this.#titleService.setTitle(title);
 
         // Description
-        const description = seo?.description ?? this.config.defaultDescription;
-        this.updateTag('description', description);
+        const description = seo?.description ?? this.#config.defaultDescription;
+        this.#updateTag('description', description);
 
         // Robots
-        const robots = seo?.robots ?? this.config.defaultRobots;
-        this.updateTag('robots', robots);
+        const robots = seo?.robots ?? this.#config.defaultRobots;
+        this.#updateTag('robots', robots);
 
         // Canonical
         // Add language in url (after domain) if some languages are provided only
-        const language = this.config.languages?.length && this.locale ? this.locale.split('-')[0] : '';
-        const urlParts = this.getUrlParts(seo.canonicalQueryParamsWhitelist ?? []);
-        this.updateLinkTag({rel: 'canonical', href: this.getUrl(urlParts, language)});
-        this.updateAlternates(urlParts);
+        const language = this.#config.languages?.length && this.#locale ? this.#locale.split('-')[0] : '';
+        const urlParts = this.#getUrlParts(seo.canonicalQueryParamsWhitelist ?? []);
+        this.#updateLinkTag({rel: 'canonical', href: this.#getUrl(urlParts, language)});
+        this.#updateAlternates(urlParts);
     }
 
-    private updateAlternates(urlParts: {url: string; params: string}): void {
-        this.config.languages?.forEach(language => {
-            this.updateLinkTag({rel: 'alternate', href: this.getUrl(urlParts, language), hreflang: language});
+    #updateAlternates(urlParts: {url: string; params: string}): void {
+        this.#config.languages?.forEach(language => {
+            this.#updateLinkTag({rel: 'alternate', href: this.#getUrl(urlParts, language), hreflang: language});
         });
     }
 
-    private getUrlParts(whiteListedParams: string[]): {url: string; params: string} {
-        let url = 'https://' + this.document.defaultView?.window.location.hostname;
-        const urlTree = this.router.parseUrl(this.router.url);
+    #getUrlParts(whiteListedParams: string[]): {url: string; params: string} {
+        let url = 'https://' + this.#document.defaultView?.window.location.hostname;
+        const urlTree = this.#router.parseUrl(this.#router.url);
 
         // need better like something recursive ?
         if (urlTree.root.hasChildren()) {
@@ -269,11 +269,11 @@ export class NaturalSeoService {
     /**
      * Add language between domain and uri https://example.com/fr/folder/page
      */
-    private getUrl(urlParts: {url: string; params: string}, language?: string): string {
+    #getUrl(urlParts: {url: string; params: string}, language?: string): string {
         let url = urlParts.url;
 
         if (language) {
-            url = this.addLanguageSegment(url, language);
+            url = this.#addLanguageSegment(url, language);
         }
 
         if (urlParts.params) {
@@ -283,31 +283,31 @@ export class NaturalSeoService {
         return url;
     }
 
-    private addLanguageSegment(url: string, language: string): string {
+    #addLanguageSegment(url: string, language: string): string {
         const urlObj = new URL(url);
         const newPath = urlObj.pathname === '/' ? `/${language}` : `/${language}${urlObj.pathname}`;
         return urlObj.origin + newPath + urlObj.search + urlObj.hash;
     }
 
-    private join(parts: string[]): string {
+    #join(parts: string[]): string {
         return parts.filter(s => !!s).join(' - ');
     }
 
-    private updateTag(name: string, value?: string): void {
+    #updateTag(name: string, value?: string): void {
         if (value) {
-            this.metaTagService.updateTag({
+            this.#metaTagService.updateTag({
                 name: name,
                 value: stripTags(value),
             });
         } else {
-            this.metaTagService.removeTag(`name="${name}"`);
+            this.#metaTagService.removeTag(`name="${name}"`);
         }
     }
 
-    private updateLinkTag(definition: NaturalLinkDefinition): void {
+    #updateLinkTag(definition: NaturalLinkDefinition): void {
         const linkElement =
-            this.document.head.querySelector<HTMLLinkElement>(this.parseSelector(definition)) ??
-            this.document.head.appendChild(this.document.createElement('link'));
+            this.#document.head.querySelector<HTMLLinkElement>(this.#parseSelector(definition)) ??
+            this.#document.head.appendChild(this.#document.createElement('link'));
 
         if (linkElement) {
             Object.keys(definition).forEach((attribute: string) => {
@@ -319,7 +319,7 @@ export class NaturalSeoService {
     /**
      * Returns selector to use in querySelector to get the given link
      */
-    private parseSelector(definition: NaturalLinkDefinition): string {
+    #parseSelector(definition: NaturalLinkDefinition): string {
         let attributes = 'link';
         Object.keys(definition).forEach(attr => {
             if (attr !== 'href') {
@@ -333,9 +333,9 @@ export class NaturalSeoService {
     /**
      * Returns the data from the most deep/specific activated route
      */
-    private getRouteData(route: ActivatedRouteSnapshot): Data {
+    #getRouteData(route: ActivatedRouteSnapshot): Data {
         if (route.firstChild) {
-            return this.getRouteData(route.firstChild);
+            return this.#getRouteData(route.firstChild);
         } else {
             return route.data;
         }
@@ -344,13 +344,13 @@ export class NaturalSeoService {
     /**
      * Returns the data from the `NaturalDialogTriggerComponent` if one is open
      */
-    private getDialogRouteData(route: ActivatedRouteSnapshot): Data | null {
+    #getDialogRouteData(route: ActivatedRouteSnapshot): Data | null {
         if (route.component === NaturalDialogTriggerComponent && route.outlet !== PRIMARY_OUTLET) {
             return route.data;
         }
 
         for (const child of route.children) {
-            const data = this.getDialogRouteData(child);
+            const data = this.#getDialogRouteData(child);
             if (data) {
                 return data;
             }
@@ -359,7 +359,7 @@ export class NaturalSeoService {
         return null;
     }
 
-    private toBasic(seo: NaturalSeo, routeData: ResolvedData): Observable<NaturalSeoBasic> {
+    #toBasic(seo: NaturalSeo, routeData: ResolvedData): Observable<NaturalSeoBasic> {
         if (typeof seo === 'function') {
             const result = seo(routeData);
             return result instanceof Observable ? result : of(result);

@@ -20,23 +20,23 @@ type Model = {
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class NaturalFixedButtonDetailComponent {
-    private canChange = true;
+    #canChange = true;
     public isCreation = false;
 
     public get model(): Model {
-        return this._model;
+        return this.#model;
     }
 
     @Input({required: true})
     public set model(value: Model) {
-        this._model = value;
-        if (this.canChange) {
-            this.isCreation = !this._model.id;
-            this.canChange = false;
+        this.#model = value;
+        if (this.#canChange) {
+            this.isCreation = !this.#model.id;
+            this.#canChange = false;
         }
     }
 
-    private _model!: Model;
+    #model!: Model;
 
     @Input({required: true}) public form!: FormGroup;
 
@@ -46,7 +46,7 @@ export class NaturalFixedButtonDetailComponent {
     public constructor() {
         const route = inject(ActivatedRoute);
 
-        route.params.pipe(takeUntilDestroyed()).subscribe(() => (this.canChange = true));
+        route.params.pipe(takeUntilDestroyed()).subscribe(() => (this.#canChange = true));
     }
 
     public clickCreate(): void {

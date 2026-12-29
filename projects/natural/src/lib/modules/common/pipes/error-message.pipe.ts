@@ -67,7 +67,7 @@ export class NaturalErrorMessagePipe implements PipeTransform {
         }
 
         if (convertToPercentage) {
-            errors = this.asPercentage(errors);
+            errors = this.#asPercentage(errors);
         }
 
         if (errors.required) {
@@ -133,7 +133,7 @@ export class NaturalErrorMessagePipe implements PipeTransform {
         return '';
     }
 
-    private asPercentage(errors: ValidationErrors): ValidationErrors {
+    #asPercentage(errors: ValidationErrors): ValidationErrors {
         const result: ValidationErrors = {...errors};
 
         if (errors.min) {

@@ -22,15 +22,15 @@ type ContextualizedConfig<T extends UntypedModelService = UntypedModelService> =
 
 @Service()
 export class NaturalHierarchicSelectorService {
-    private readonly injector = inject(Injector);
+    readonly #injector = inject(Injector);
 
     /**
      * We use cache because dataSource has nested data and would require recursive search
      */
-    private readonly nodeCache = new Map<string, ModelNode>();
+    readonly #nodeCache = new Map<string, ModelNode>();
 
     public isTooBig(): boolean {
-        return this.nodeCache.size >= 999;
+        return this.#nodeCache.size >= 999;
     }
 
     /**
@@ -43,7 +43,7 @@ export class NaturalHierarchicSelectorService {
         variables: QueryVariables | null = null,
         configurations: NaturalHierarchicConfiguration[],
     ): Observable<ModelNode[]> {
-        const configs = this.getContextualizedConfigs(node, filters, variables, configurations);
+        const configs = this.#getContextualizedConfigs(node, filters, variables, configurations);
         const observables = configs.map(c => c.injectedService.getAll(c.variablesManager));
 
         // Fire queries, and merge results, transforming apollo items into Node Object.
@@ -55,7 +55,7 @@ export class NaturalHierarchicSelectorService {
                 for (let i = 0; i < results.length; i++) {
                     // For each item of the result, convert into Node object
                     for (const item of results[i].items) {
-                        const node = this.getOrCreateNode(item, configs[i].configuration);
+                        const node = this.#getOrCreateNode(item, configs[i].configuration);
                         listing.push(node);
                         this.countChildren(node, filters, configurations);
 
@@ -76,14 +76,14 @@ export class NaturalHierarchicSelectorService {
         filters: HierarchicFiltersConfiguration | null = null,
         configurations: NaturalHierarchicConfiguration[],
     ): void {
-        const configs = this.getContextualizedConfigs(node, filters, null, configurations);
+        const configs = this.#getContextualizedConfigs(node, filters, null, configurations);
         const observables = configs.map(c => c.injectedService.count(c.variablesManager).pipe(first()));
         forkJoin(observables).subscribe(results => {
             node.isExpandable = results.reduce((total, length) => total + length, 0) > 0;
         });
     }
 
-    private getContextualizedConfigs(
+    #getContextualizedConfigs(
         node: ModelNode | null = null,
         contextFilters: HierarchicFiltersConfiguration | null = null,
         searchVariables: QueryVariables | null = null,
@@ -97,13 +97,13 @@ export class NaturalHierarchicSelectorService {
         // filter, but use the id of the equipment To fix this, we should only consider configuration after the one
         // given by the node passed as argument. That would mean : no child can affect parent. That would mean :
         // sorting in the configuration have semantic/hierarchy implications
-        const configs = node ? this.getNextConfigs(node.config, configurations) : configurations;
+        const configs = node ? this.#getNextConfigs(node.config, configurations) : configurations;
 
         const pagination = {pageIndex: 0, pageSize: 999};
 
         for (const config of configs) {
-            const contextFilter = this.getFilterByService(config, contextFilters);
-            const filter = this.getServiceFilter(node, config, contextFilter, !!searchVariables);
+            const contextFilter = this.#getFilterByService(config, contextFilters);
+            const filter = this.#getServiceFilter(node, config, contextFilter, !!searchVariables);
 
             if (!filter) {
                 continue;
@@ -118,7 +118,7 @@ export class NaturalHierarchicSelectorService {
                 variablesManager.set('natural-search', searchVariables);
             }
 
-            const injectedService = this.injector.get(config.service);
+            const injectedService = this.#injector.get(config.service);
             configsAndServices.push({
                 configuration: config,
                 injectedService: injectedService,
@@ -166,10 +166,10 @@ export class NaturalHierarchicSelectorService {
 
         const result: ModelNode[] = [];
         for (const selectableAtKey of Object.keys(organizedModelSelection)) {
-            const config = this.getConfigurationBySelectableKey(selectableAtKey, configurations);
+            const config = this.#getConfigurationBySelectableKey(selectableAtKey, configurations);
             if (config) {
                 for (const model of organizedModelSelection[selectableAtKey]) {
-                    result.push(this.getOrCreateNode(model, config));
+                    result.push(this.#getOrCreateNode(model, config));
                 }
             }
         }
@@ -201,7 +201,7 @@ export class NaturalHierarchicSelectorService {
     /**
      * Return configurations setup in the list after the given one
      */
-    private getNextConfigs(
+    #getNextConfigs(
         nodeConfig: NaturalHierarchicConfiguration,
         configurations: NaturalHierarchicConfiguration[],
     ): NaturalHierarchicConfiguration[] {
@@ -212,7 +212,7 @@ export class NaturalHierarchicSelectorService {
     /**
      * Builds queryVariables filter for children query
      */
-    private getServiceFilter(
+    #getServiceFilter(
         node: ModelNode | null,
         config: NaturalHierarchicConfiguration,
         contextFilter: HierarchicFilterConfiguration['filter'] | null = null,
@@ -259,7 +259,7 @@ export class NaturalHierarchicSelectorService {
      * @param config Applicable config
      * @param contextFilters List of context filters
      */
-    private getFilterByService(
+    #getFilterByService(
         config: NaturalHierarchicConfiguration,
         contextFilters: HierarchicFilterConfiguration[] | null,
     ): HierarchicFilterConfiguration['filter'] | null {
@@ -274,7 +274,7 @@ export class NaturalHierarchicSelectorService {
     /**
      * Search in configurations.selectableAtKey attribute to find given key and return the configuration
      */
-    private getConfigurationBySelectableKey(
+    #getConfigurationBySelectableKey(
         key: NaturalHierarchicConfiguration['selectableAtKey'],
         configurations: NaturalHierarchicConfiguration[],
     ): NaturalHierarchicConfiguration | null {
@@ -285,9 +285,9 @@ export class NaturalHierarchicSelectorService {
         return configurations.find(conf => conf.selectableAtKey === key) || null;
     }
 
-    private getOrCreateNode(model: HierarchicModel, configurations: NaturalHierarchicConfiguration): ModelNode {
-        const key = this.getCacheKey(model);
-        let node = this.nodeCache.get(key);
+    #getOrCreateNode(model: HierarchicModel, configurations: NaturalHierarchicConfiguration): ModelNode {
+        const key = this.#getCacheKey(model);
+        let node = this.#nodeCache.get(key);
 
         if (node) {
             node.model = model; // Refresh the model that might come from pre-selection with the latest version coming from network
@@ -296,7 +296,7 @@ export class NaturalHierarchicSelectorService {
         }
 
         node = new ModelNode(model, configurations);
-        this.nodeCache.set(key, node);
+        this.#nodeCache.set(key, node);
         return node;
     }
 
@@ -304,11 +304,11 @@ export class NaturalHierarchicSelectorService {
      * Returns an identifier key for map cache
      * As many object types can be used, this function considers typename and ID to return something like document-123
      */
-    private getCacheKey(model: HierarchicModel): string {
+    #getCacheKey(model: HierarchicModel): string {
         return model.__typename + '-' + model.id;
     }
 
     public getAllFetchedNodes(): ModelNode[] {
-        return Array.from(this.nodeCache.values());
+        return Array.from(this.#nodeCache.values());
     }
 }

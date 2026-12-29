@@ -78,8 +78,8 @@ function toGreaterThanFrom<D>(dateAdapter: DateAdapter<D>): ValidatorFn {
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class TypeDateRangeComponent<D = any> implements DropdownComponent {
-    private dateAdapter = inject<DateAdapter<D>>(DateAdapter);
-    private dateFormats = inject(MAT_DATE_FORMATS);
+    #dateAdapter = inject<DateAdapter<D>>(DateAdapter);
+    #dateFormats = inject(MAT_DATE_FORMATS);
 
     public readonly renderedValue = new BehaviorSubject<string>('');
     public readonly configuration: Required<TypeDateRangeConfiguration<D>>;
@@ -91,7 +91,7 @@ export class TypeDateRangeComponent<D = any> implements DropdownComponent {
         to: this.toCtrl,
     });
 
-    private readonly defaults: Required<TypeDateRangeConfiguration<D>> = {
+    readonly #defaults: Required<TypeDateRangeConfiguration<D>> = {
         min: null,
         max: null,
     };
@@ -99,19 +99,19 @@ export class TypeDateRangeComponent<D = any> implements DropdownComponent {
     public constructor() {
         const data = inject<NaturalDropdownData<TypeDateRangeConfiguration<D>>>(NATURAL_DROPDOWN_DATA);
 
-        this.configuration = {...this.defaults, ...data.configuration};
+        this.configuration = {...this.#defaults, ...data.configuration};
 
         merge(this.fromCtrl.valueChanges, this.toCtrl.valueChanges).subscribe(() => {
-            this.renderedValue.next(this.getRenderedValue());
+            this.renderedValue.next(this.#getRenderedValue());
         });
 
-        this.initValidators();
-        this.reloadCondition(data.condition);
+        this.#initValidators();
+        this.#reloadCondition(data.condition);
     }
 
     public getCondition(): FilterGroupConditionField {
-        const from = serialize<D>(this.dateAdapter, this.fromCtrl.value);
-        const to = serialize<D>(this.dateAdapter, this.toCtrl.value);
+        const from = serialize<D>(this.#dateAdapter, this.fromCtrl.value);
+        const to = serialize<D>(this.#dateAdapter, this.toCtrl.value);
 
         if (from && to) {
             return {between: {from, to}};
@@ -128,7 +128,7 @@ export class TypeDateRangeComponent<D = any> implements DropdownComponent {
         return this.form.dirty;
     }
 
-    private reloadCondition(condition: FilterGroupConditionField | null): void {
+    #reloadCondition(condition: FilterGroupConditionField | null): void {
         if (!condition) {
             return;
         }
@@ -140,36 +140,36 @@ export class TypeDateRangeComponent<D = any> implements DropdownComponent {
 
         if (condition.between) {
             // A condition that cannot be read parses into an invalid date, which must not reach the form
-            value.from = this.dateAdapter.getValidDateOrNull(this.dateAdapter.parse(condition.between.from, null));
-            value.to = this.dateAdapter.getValidDateOrNull(this.dateAdapter.parse(condition.between.to, null));
+            value.from = this.#dateAdapter.getValidDateOrNull(this.#dateAdapter.parse(condition.between.from, null));
+            value.to = this.#dateAdapter.getValidDateOrNull(this.#dateAdapter.parse(condition.between.to, null));
         }
 
         this.form.setValue(value);
     }
 
-    private initValidators(): void {
+    #initValidators(): void {
         const validators: ValidatorFn[] = [Validators.required];
         if (this.configuration.min) {
-            validators.push(dateMin<D>(this.dateAdapter, this.configuration.min));
+            validators.push(dateMin<D>(this.#dateAdapter, this.configuration.min));
         }
 
         if (this.configuration.max) {
-            validators.push(dateMax<D>(this.dateAdapter, this.configuration.max));
+            validators.push(dateMax<D>(this.#dateAdapter, this.configuration.max));
         }
 
         this.fromCtrl.setValidators(validators);
         this.toCtrl.setValidators(validators);
 
         this.form.setValidators([
-            toGreaterThanFrom<D>(this.dateAdapter), // From < To
+            toGreaterThanFrom<D>(this.#dateAdapter), // From < To
         ]);
     }
 
     public render(value: D | null): string {
-        return value ? this.dateAdapter.format(value, this.dateFormats.display.dateInput) : '';
+        return value ? this.#dateAdapter.format(value, this.#dateFormats.display.dateInput) : '';
     }
 
-    private getRenderedValue(): string {
+    #getRenderedValue(): string {
         const from = this.render(this.fromCtrl.value);
         const to = this.render(this.toCtrl.value);
 

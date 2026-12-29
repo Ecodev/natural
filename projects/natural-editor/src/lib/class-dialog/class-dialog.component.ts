@@ -26,7 +26,7 @@ export type ClassDialogData = {
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class ClassDialogComponent {
-    private dialogRef = inject<MatDialogRef<ClassDialogComponent, ClassDialogData>>(MatDialogRef);
+    #dialogRef = inject<MatDialogRef<ClassDialogComponent, ClassDialogData>>(MatDialogRef);
 
     public readonly classControl = new FormControl('', {
         validators: Validators.pattern(/(^\s*(-?[_a-zA-Z]+[_a-zA-Z0-9-]*\s*)+)/),
@@ -43,10 +43,10 @@ export class ClassDialogComponent {
     }
 
     public maybeConfirm(): void {
-        ifValid(this.form).subscribe(() => this.confirm());
+        ifValid(this.form).subscribe(() => this.#confirm());
     }
 
-    private confirm(): void {
-        this.dialogRef.close(this.form.getRawValue());
+    #confirm(): void {
+        this.#dialogRef.close(this.form.getRawValue());
     }
 }

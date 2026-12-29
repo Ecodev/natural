@@ -114,7 +114,7 @@ export class NaturalSelectComponent<
     extends AbstractSelect<ValueTypeFor<TService>, ValueTypeFor<TService>>
     implements OnInit, ControlValueAccessor, AfterViewInit
 {
-    private readonly destroyRef = inject(DestroyRef);
+    readonly #destroyRef = inject(DestroyRef);
     public readonly autoTrigger = viewChild.required(MatAutocompleteTrigger);
     public readonly itemTemplate = contentChild(TemplateRef);
 
@@ -144,14 +144,14 @@ export class NaturalSelectComponent<
      * Cache the committed value during search mode.
      * It's used to be restored in case we cancel the selection
      */
-    private lastValidValue: ValueTypeFor<TService> | null = null;
+    #lastValidValue: ValueTypeFor<TService> | null = null;
 
     /**
      * Additional filter for query
      */
     @Input()
     public set filter(filter: ExtractVall<TService>['filter'] | null | undefined) {
-        this.variablesManager.set('additional-filter', {filter: filter});
+        this.#variablesManager.set('additional-filter', {filter: filter});
     }
 
     /**
@@ -180,7 +180,7 @@ export class NaturalSelectComponent<
     /**
      * Init search options
      */
-    private readonly variablesManager = new NaturalQueryVariablesManager<QueryVariables>();
+    readonly #variablesManager = new NaturalQueryVariablesManager<QueryVariables>();
 
     /**
      * Whether the value can be changed
@@ -192,12 +192,12 @@ export class NaturalSelectComponent<
 
     public override ngOnInit(): void {
         super.ngOnInit();
-        this.initService();
+        this.#initService();
     }
 
     public ngAfterViewInit(): void {
         this.internalCtrl.valueChanges
-            .pipe(takeUntilDestroyed(this.destroyRef), distinctUntilChanged(), debounceTime(300))
+            .pipe(takeUntilDestroyed(this.#destroyRef), distinctUntilChanged(), debounceTime(300))
             .subscribe(val => this.search(val));
     }
 
@@ -221,7 +221,7 @@ export class NaturalSelectComponent<
      * Doest not commit the change to the model (no change event is emitted)
      */
     public reset(): void {
-        this.internalCtrl.setValue(this.lastValidValue);
+        this.internalCtrl.setValue(this.#lastValidValue);
         this.internalCtrl.markAsPristine();
     }
 
@@ -239,10 +239,10 @@ export class NaturalSelectComponent<
 
     public override writeValue(value: ValueTypeFor<TService> | null): void {
         super.writeValue(value);
-        this.lastValidValue = this.internalCtrl.value;
+        this.#lastValidValue = this.internalCtrl.value;
     }
 
-    private initService(): void {
+    #initService(): void {
         // Assert given service has a watchAll function
         if (typeof this.service().watchAll !== 'function') {
             throw new TypeError('Provided service does not contain watchAll function');
@@ -255,8 +255,8 @@ export class NaturalSelectComponent<
             },
         };
 
-        const variables = merge(defaultPagination, this.getSearchFilter(null));
-        this.variablesManager.set('variables', variables);
+        const variables = merge(defaultPagination, this.#getSearchFilter(null));
+        this.#variablesManager.set('variables', variables);
     }
 
     public startSearch(): void {
@@ -267,9 +267,9 @@ export class NaturalSelectComponent<
 
         // Init query, and when query results arrive, finish loading, and count items
         this.items = this.service()
-            .watchAll(this.variablesManager)
+            .watchAll(this.#variablesManager)
             .pipe(
-                takeUntilDestroyed(this.destroyRef),
+                takeUntilDestroyed(this.#destroyRef),
                 finalize(() => (this.loading = false)),
                 map(data => {
                     this.loading = false;
@@ -291,7 +291,7 @@ export class NaturalSelectComponent<
      */
     public override propagateValue(value: ValueTypeFor<TService> | null): void {
         this.internalCtrl.markAsPristine();
-        this.lastValidValue = this.internalCtrl.value;
+        this.#lastValidValue = this.internalCtrl.value;
         this.loading = false;
 
         // If we cleared value via button, but we allow free string typing, then force to empty string
@@ -335,7 +335,7 @@ export class NaturalSelectComponent<
                 this.loading = !!this.items;
             }
 
-            this.variablesManager.merge('variables', this.getSearchFilter(term));
+            this.#variablesManager.merge('variables', this.#getSearchFilter(term));
         }
     }
 
@@ -343,7 +343,7 @@ export class NaturalSelectComponent<
         return this.internalCtrl?.enabled && !!this.clearLabel() && !!this.internalCtrl.value;
     }
 
-    private getSearchFilter(term: string | null): QueryVariables {
+    #getSearchFilter(term: string | null): QueryVariables {
         const searchOperator = this.searchOperator ?? (this.searchField === 'custom' ? 'search' : 'like');
         if (term && searchOperator === 'like') {
             term = '%' + term + '%';
@@ -369,6 +369,6 @@ export class NaturalSelectComponent<
     }
 
     public getVariablesForDebug(): Readonly<QueryVariables> | undefined {
-        return this.variablesManager.variables.value;
+        return this.#variablesManager.variables.value;
     }
 }

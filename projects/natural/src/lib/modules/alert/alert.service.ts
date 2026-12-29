@@ -6,14 +6,14 @@ import {NaturalConfirmComponent, type NaturalConfirmData} from './confirm.compon
 
 @Service()
 export class NaturalAlertService {
-    private readonly dialog = inject(MatDialog);
-    private readonly snackBar = inject(MatSnackBar);
+    readonly #dialog = inject(MatDialog);
+    readonly #snackBar = inject(MatSnackBar);
 
     /**
      * Show an informative message in a snack bar
      */
     public info(message: string, duration: number | null = 2500): MatSnackBarRef<SimpleSnackBar> {
-        return this.snackBar.open(message, undefined, {
+        return this.#snackBar.open(message, undefined, {
             panelClass: ['snackbar-info'],
             duration: duration === null ? undefined : duration,
             verticalPosition: 'top',
@@ -25,7 +25,7 @@ export class NaturalAlertService {
      * Show an error in a snack bar
      */
     public error(message: string, duration: number | null = 2500, action?: string): MatSnackBarRef<SimpleSnackBar> {
-        return this.snackBar.open(message, action, {
+        return this.#snackBar.open(message, action, {
             duration: duration === null ? undefined : duration,
             panelClass: ['snackbar-error'],
             verticalPosition: 'top',
@@ -42,15 +42,18 @@ export class NaturalAlertService {
         confirmText: string,
         cancelText: string = $localize`Annuler`,
     ): Observable<boolean | undefined> {
-        const dialog = this.dialog.open<NaturalConfirmComponent, NaturalConfirmData, boolean>(NaturalConfirmComponent, {
-            data: {
-                title: title,
-                message: message,
-                confirmText: confirmText,
-                cancelText: cancelText,
+        const dialog = this.#dialog.open<NaturalConfirmComponent, NaturalConfirmData, boolean>(
+            NaturalConfirmComponent,
+            {
+                data: {
+                    title: title,
+                    message: message,
+                    confirmText: confirmText,
+                    cancelText: cancelText,
+                },
+                panelClass: ['snackbar-confirm'],
             },
-            panelClass: ['snackbar-confirm'],
-        });
+        );
 
         return dialog.afterClosed();
     }
