@@ -12,11 +12,11 @@
     },
     "exports": {
         ".": {
-            "sass": "./src/lib/_natural.scss"
+            "sass": "./src/lib/_natural.scss",
+            "default": "./src/public-api.ts"
         }
     },
     "dependencies": {
-        "tslib": "^2.8.1",
         "extract-files": "^13.0.0"
     },
     "peerDependencies": {

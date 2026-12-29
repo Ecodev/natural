@@ -102,20 +102,28 @@
         "natural": {
             "projectType": "library",
             "root": "projects/natural",
-            "sourceRoot": "projects/natural/src",
+            "sourceRoot": "projects/natural",
             "prefix": "natural",
             "architect": {
                 "build": {
-                    "builder": "@angular/build:ng-packagr",
+                    "builder": "@angular/build:library",
                     "options": {
-                        "project": "projects/natural/ng-package.json"
+                        "tsConfig": "projects/natural/tsconfig.lib.json",
+                        "outputPath": "dist/natural",
+                        "assets": [
+                            {
+                                "glob": "./**/*.scss",
+                                "input": "projects/natural"
+                            }
+                        ],
+                        "allowedNonPeerDependencies": [".*"]
                     },
                     "configurations": {
                         "production": {
                             "tsConfig": "projects/natural/tsconfig.lib.prod.json"
                         },
                         "development": {
-                            "tsConfig": "projects/natural/tsconfig.lib.json"
+                            "compilationMode": "full"
                         }
                     },
                     "defaultConfiguration": "production"
@@ -125,7 +133,8 @@
                     "options": {
                         "polyfills": ["zone.js", "zone.js/testing", "@angular/localize/init"],
                         "tsConfig": "projects/natural/tsconfig.spec.json",
-                        "karmaConfig": "projects/natural/karma.conf.js"
+                        "karmaConfig": "projects/natural/karma.conf.js",
+                        "exclude": ["bin/i18n-check.spec.ts"]
                     }
                 },
                 "lint": {
@@ -139,20 +148,28 @@
         "natural-editor": {
             "projectType": "library",
             "root": "projects/natural-editor",
-            "sourceRoot": "projects/natural-editor/src",
+            "sourceRoot": "projects/natural-editor",
             "prefix": "lib",
             "architect": {
                 "build": {
-                    "builder": "@angular/build:ng-packagr",
+                    "builder": "@angular/build:library",
                     "options": {
-                        "project": "projects/natural-editor/ng-package.json"
+                        "tsConfig": "projects/natural-editor/tsconfig.lib.json",
+                        "outputPath": "dist/natural-editor",
+                        "assets": [
+                            {
+                                "glob": "./**/*.theme.scss",
+                                "input": "projects/natural-editor"
+                            }
+                        ],
+                        "allowedNonPeerDependencies": ["prosemirror-.*"]
                     },
                     "configurations": {
                         "production": {
                             "tsConfig": "projects/natural-editor/tsconfig.lib.prod.json"
                         },
                         "development": {
-                            "tsConfig": "projects/natural-editor/tsconfig.lib.json"
+                            "compilationMode": "full"
                         }
                     },
                     "defaultConfiguration": "production"
